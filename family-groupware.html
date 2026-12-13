@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Desk｜家族グループウェア</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #eef2f6; color: #1e293b; font-size: 14px; }
+    .gw-header { background: linear-gradient(90deg, #0b3b70 0%, #165ba8 100%); color: #fff; padding: 10px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 200; }
+    .gw-logo { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.15rem; }
+    .gw-logo span.badge { background: #f59e0b; color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; }
+    .gw-user-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gw-user-bar select, .gw-user-bar button { padding: 6px 9px; border-radius: 4px; border: none; font-size: 0.84rem; cursor: pointer; }
+    .gw-user-bar select { background: #fff; color: #0f172a; font-weight: bold; }
+    .btn-admin-toggle { background: #475569; color: #fff; font-weight: bold; }
+    .btn-admin-toggle.is-admin { background: #dc2626; color: #fff; }
+    .btn-backup { background: rgba(255,255,255,0.2); color: #fff; }
+    .portal-wrap { max-width: 1320px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 330px 1fr; gap: 16px; }
+    .portlet { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+    .portlet-head { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; padding: 9px 14px; font-weight: bold; color: #0b3b70; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .portlet-body { padding: 14px; }
+    .view-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tab-btn { background: #e2e8f0; border: none; padding: 5px 11px; border-radius: 4px; font-size: 0.82rem; font-weight: bold; color: #334155; cursor: pointer; }
+    .tab-btn.active { background: #165ba8; color: #fff; }
+    .cal-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .cal-nav button { background: #fff; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .cal-title { font-weight: bold; font-size: 1rem; min-width: 150px; text-align: center; }
+    .sp-toggle-input-btn { display: none; }
+    .quick-box { background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .quick-box.admin-active { background: #fef2f2; border-color: #fca5a5; }
+    .stamp-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .stamp-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 20px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; }
+    .sched-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .sched-form input, .sched-form select { padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.85rem; background: #fff; }
+    .sched-form select:disabled { background: #e2e8f0; color: #475569; font-weight: bold; }
+    .btn-primary { background: #165ba8; color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .cal-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: fixed; }
+    .cal-table th, .cal-table td { border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; word-wrap: break-word; }
+    .cal-table th { background: #f1f5f9; text-align: center; }
+    .cal-table th.sat, .cal-table td.sat { color: #2563eb; background: #f8fbff; }
+    .cal-table th.sun, .cal-table td.sun { color: #dc2626; background: #fff8f8; }
+    .cal-table td.today { background: #fef9c3 !important; }
+    .day-num { font-weight: bold; font-size: 0.82rem; margin-bottom: 4px; display: block; }
+    .other-month { opacity: 0.4; }
+    .sched-item { background: #dbeafe; border-left: 3px solid #2563eb; padding: 4px 6px; border-radius: 3px; margin-bottom: 4px; font-size: 0.79rem; line-height: 1.35; }
+    .sched-item.idx-1 { background: #fce7f3; border-left-color: #db2777; }
+    .sched-item.idx-2 { background: #dcfce7; border-left-color: #16a34a; }
+    .sched-item.idx-3 { background: #fef3c7; border-left-color: #d97706; }
+    .sched-item.idx-all { background: #f3e8ff; border-left-color: #7c3aed; }
+    .proxy-tag { display: inline-block; font-size: 0.68rem; background: rgba(0,0,0,0.08); padding: 0 4px; border-radius: 2px; margin-top: 2px; }
+    .del-x { float: right; color: #64748b; cursor: pointer; font-weight: bold; margin-left: 6px; padding: 0 3px; }
+    .sp-card-list, .sp-bottom-nav, .sp-fab { display: none; }
+    .sp-member-chip-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .sp-chip { padding: 5px 12px; border-radius: 16px; border: 1px solid #cbd5e1; background: #fff; font-weight: bold; white-space: nowrap; cursor: pointer; }
+    .sp-chip.active { background: #165ba8; color: #fff; border-color: #165ba8; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #e2e8f0; gap: 6px; }
+    .member-name { font-weight: bold; min-width: 58px; }
+    .status-badge { padding: 3px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; color: #fff; }
+    .st-home { background: #16a34a; } .st-work { background: #2563eb; } .st-out { background: #ea580c; }
+    .st-note { font-size: 0.78rem; color: #475569; flex: 1; }
+    .btn-mini { background: #e2e8f0; border: none; border-radius: 4px; padding: 5px 8px; font-size: 0.78rem; cursor: pointer; }
+    .memo-item { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; gap: 8px; }
+    .memo-meta { font-size: 0.76rem; color: #64748b; }
+    .todo-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+    .todo-done { text-decoration: line-through; color: #94a3b8; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
+    .modal-card { background: #fff; width: 100%; max-width: 460px; border-radius: 8px; padding: 20px; }
+    .modal-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .modal-row input[type="text"] { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    @media (max-width: 767px) {
+      body { padding-bottom: 72px; font-size: 15px; }
+      .gw-logo span.badge { display: none; }
+      .portal-wrap { display: block; margin: 10px auto; padding: 0 10px; }
+      .sp-section { display: none; }
+      .sp-section.sp-active { display: block; }
+      .sp-toggle-input-btn { display: block; width: 100%; background: #eff6ff; color: #165ba8; border: 1px dashed #2563eb; padding: 9px; border-radius: 6px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
+      .quick-box.sp-collapsed { display: none; }
+      .sched-form input, .sched-form select { width: 100%; font-size: 16px; }
+      .sched-form .btn-primary { width: 100%; padding: 10px; }
+      .cal-table.hide-on-sp { display: none; }
+      .sp-card-list { display: block; }
+      .sp-day-card { border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+      .sp-day-head { background: #f1f5f9; padding: 6px 10px; font-weight: bold; display: flex; justify-content: space-between; }
+      .sp-day-head.sat { color: #2563eb; background: #eff6ff; }
+      .sp-day-head.sun { color: #dc2626; background: #fef2f2; }
+      .sp-day-head.today { background: #fef08a; }
+      .sp-day-body { padding: 8px 10px; }
+      .sp-fab { display: flex; justify-content: center; align-items: center; position: fixed; right: 16px; bottom: 72px; width: 54px; height: 54px; background: #165ba8; color: #fff; font-size: 1.8rem; border-radius: 50%; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.28); z-index: 300; }
+      .sp-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; width: 100%; height: 60px; background: #fff; border-top: 1px solid #cbd5e1; z-index: 250; }
+      .sp-nav-btn { flex: 1; border: none; background: none; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.72rem; color: #64748b; }
+      .sp-nav-btn span.ico { font-size: 1.2rem; }
+      .sp-nav-btn.active { color: #165ba8; font-weight: bold; background: #f8fafc; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 家族だけの合言葉ロック画面 -->
+  <div id="lockScreen" style="position:fixed; inset:0; background:#0b3b70; color:#fff; z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:20px;">
+    <div style="background:#fff; color:#1e293b; padding:24px; border-radius:12px; width:100%; max-width:340px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+      <div style="font-size:2rem; margin-bottom:6px;">🏠</div>
+      <h2 style="margin:0 0 8px; color:#0b3b70; font-size:1.2rem;">Family Desk</h2>
+      <p style="font-size:0.85rem; color:#475569; margin-bottom:16px;">家族専用の合言葉を入力してください</p>
+      <input type="password" id="passInput" placeholder="合言葉を入力" style="width:100%; padding:10px; font-size:16px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:12px; text-align:center;">
+      <button type="button" onclick="checkPasscode()" style="width:100%; background:#165ba8; color:#fff; border:none; padding:11px; border-radius:6px; font-weight:bold; font-size:1rem; cursor:pointer;">ロック解除</button>
+      <p id="passError" style="color:#dc2626; font-size:0.8rem; margin:8px 0 0; display:none;">合言葉が違います</p>
+    </div>
+  </div>
+
+  <header class="gw-header">
+    <div class="gw-logo">
+      <span>🏠 Family Desk</span>
+      <span class="badge">家族グループウェア</span>
+    </div>
+    <div class="gw-user-bar">
+      <select id="currentUser" onchange="onUserChange()"></select>
+      <button type="button" id="adminToggleBtn" class="btn-admin-toggle" onclick="toggleAdminMode()">🛡️ 代理: OFF</button>
+      <button type="button" class="btn-backup" onclick="openMemberModal()">⚙️ 設定</button>
+      <button type="button" class="btn-backup" onclick="exportData()">💾 保存</button>
+    </div>
+  </header>
+
+  <div class="portal-wrap">
+    <div>
+      <div class="portlet sp-section" id="sec-status">
+        <div class="portlet-head"><span>🚦 家族の行き先・在宅確認</span></div>
+        <div class="portlet-body" id="statusList"></div>
+      </div>
+
+      <div class="portlet sp-section" id="sec-todo">
+        <div class="portlet-head"><span>🛒 買い物・家族ToDo</span></div>
+        <div class="portlet-body">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="todoInput" placeholder="例：牛乳、ゴミ出し" style="flex:1; padding:7px 8px; border:1px solid #cbd5e1; border-radius:4px;">
+            <button type="button" class="btn-primary" onclick="addTodo()">追加</button>
+          </div>
+          <div id="todoList"></div>
+        </div>
+      </div>
+
+      <div class="portlet sp-section" id="sec-links">
+        <div class="portlet-head"><span>🔗 便利リンク・電話・連絡先</span></div>
+        <div class="portlet-body">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;">
+            <a href="https://line.me" target="_blank" style="background:#06c755; color:#fff; text-align:center; padding:8px; border-radius:6px; font-weight:bold; text-decoration:none;">💬 LINEを開く</a>
+            <a href="mailto:" style="background:#2563eb; color:#fff; text-align:center; padding:8px; border-radius:6px; font-weight:bold; text-decoration:none;">✉️ メール作成</a>
+          </div>
+          <div style="background:#f8fafc; padding:8px; border-radius:4px; border:1px solid #e2e8f0; margin-bottom:10px;">
+            <input type="text" id="linkTitle" placeholder="名前 (例: 🚌 バス時刻表 / ✂️ 美容院)" style="width:100%; padding:6px 7px; border:1px solid #cbd5e1; border-radius:4px; margin-bottom:5px;">
+            <div style="display:flex; gap:5px;">
+              <input type="text" id="linkValue" placeholder="URL または 電話番号 (017-...)" style="flex:1; padding:6px 7px; border:1px solid #cbd5e1; border-radius:4px;">
+              <button type="button" class="btn-primary" onclick="addQuickLink()">登録</button>
+            </div>
+          </div>
+          <div id="quickLinkList"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="portlet sp-section sp-active" id="sec-schedule">
+        <div class="portlet-head">
+          <span>📅 グループスケジュール</span>
+          <div class="view-tabs">
+            <button type="button" class="tab-btn active" id="tab-week" onclick="setViewMode('week')">週間</button>
+            <button type="button" class="tab-btn" id="tab-group" onclick="setViewMode('group')">家族一覧</button>
+            <button type="button" class="tab-btn" id="tab-month" onclick="setViewMode('month')">月間</button>
+            <button type="button" class="tab-btn" id="tab-personal" onclick="setViewMode('personal')">個人</button>
+          </div>
+        </div>
+        <div class="portlet-body">
+          <div class="cal-nav">
+            <button type="button" onclick="movePeriod(-1)">◀ 前へ</button>
+            <button type="button" onclick="goToday()">今日</button>
+            <button type="button" onclick="movePeriod(1)">次へ ▶</button>
+            <span class="cal-title" id="calTitle"></span>
+            <span id="personalFilterWrap" style="display:none; margin-left:auto;">
+              表示：<select id="personalMember" onchange="drawScreen()" style="padding:4px 8px; border-radius:4px; border:1px solid #cbd5e1;"></select>
+            </span>
+          </div>
+
+          <button type="button" class="sp-toggle-input-btn" id="spToggleInputBtn" onclick="toggleQuickBox()">＋ 予定を入れる（スタンプ・手入力）</button>
+
+          <div class="quick-box sp-collapsed" id="quickBox">
+            <div id="roleNotice" style="font-size:0.79rem; font-weight:bold; color:#0b3b70; margin-bottom:6px;"></div>
+            <div class="stamp-bar">
+              <button type="button" class="stamp-btn" onclick="quickAdd('🗑️', '燃えるゴミ', 'all')">🗑️ 燃えるゴミ</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('♻️', '資源・不燃ゴミ', 'all')">♻️ 資源ごみ</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('🎂', '誕生日')">🎂 誕生日</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('🏃', 'マラソン大会')">🏃 マラソン大会</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('⚾', '野球・試合')">⚾ 野球</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('✂️', '美容院')">✂️ 美容院</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('🏥', '病院・歯医者')">🏥 病院</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('💼', 'バイト')">💼 バイト</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('🏫', '学校行事')">🏫 学校行事</button>
+              <button type="button" class="stamp-btn" onclick="quickAdd('🚗', 'お出かけ')">🚗 お出かけ</button>
+            </div>
+            <div class="sched-form">
+              <input type="date" id="schedDate">
+              <select id="schedMember" disabled></select>
+              <select id="schedIcon" style="width:72px;">
+                <option value="📌">📌</option><option value="🗑️">🗑️</option><option value="♻️">♻️</option>
+                <option value="🎂">🎂</option><option value="🏃">🏃</option><option value="⚾">⚾</option>
+                <option value="✂️">✂️</option><option value="🏥">🏥</option><option value="💼">💼</option>
+                <option value="🏫">🏫</option><option value="🚗">🚗</option>
+              </select>
+              <input type="text" id="schedTime" placeholder="時間 (任意)" style="width:95px;">
+              <input type="text" id="schedTitle" placeholder="予定内容" style="flex:1; min-width:150px;">
+              <button type="button" class="btn-primary" onclick="addSchedule()">予定登録</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;" id="calendarContainer"></div>
+        </div>
+      </div>
+
+      <div class="portlet sp-section" id="sec-memo">
+        <div class="portlet-head"><span>📢 家族の連絡掲示板（伝言・回覧メモ）</span></div>
+        <div class="portlet-body">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="memoInput" placeholder="家族への連絡・晩ごはんなど" style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:4px;">
+            <button type="button" class="btn-primary" onclick="addMemo()">投稿</button>
+          </div>
+          <div id="memoList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="memberModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px; color:#0b3b70;">⚙️ メンバー名称・管理者設定</h3>
+      <div id="memberEditRows"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn-mini" onclick="closeMemberModal()">キャンセル</button>
+        <button type="button" class="btn-primary" onclick="saveMemberSettings()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="sp-fab" onclick="openQuickInputOnMobile()">＋</button>
+
+  <nav class="sp-bottom-nav">
+    <button type="button" class="sp-nav-btn active" id="nav-schedule" onclick="switchMobileTab('schedule')"><span class="ico">📅</span>予定</button>
+    <button type="button" class="sp-nav-btn" id="nav-status" onclick="switchMobileTab('status')"><span class="ico">🚦</span>行き先</button>
+    <button type="button" class="sp-nav-btn" id="nav-todo" onclick="switchMobileTab('todo')"><span class="ico">🛒</span>ToDo</button>
+    <button type="button" class="sp-nav-btn" id="nav-memo" onclick="switchMobileTab('memo')"><span class="ico">📢</span>掲示板・連絡</button>
+  </nav>
+
+  <script>
+    /* ★家族専用の合言葉設定（好きな文字に変更可能） */
+    const FAMILY_PASSCODE = 'famili2026';
+    const PASS_KEY = 'famili_unlocked_ok';
+
+    function checkPasscode() {
+      const val = document.getElementById('passInput').value.trim();
+      if (val === FAMILY_PASSCODE) {
+        localStorage.setItem(PASS_KEY, '1');
+        document.getElementById('lockScreen').style.display = 'none';
+      } else {
+        document.getElementById('passError').style.display = 'block';
+      }
+    }
+    if (localStorage.getItem(PASS_KEY) === '1') {
+      document.getElementById('lockScreen').style.display = 'none';
+    }
+
+    /* ★Firebase Realtime Database 接続設定 */
+    const FIREBASE_DB_URL = 'https://firebaseio.com';
+    const DB_ENDPOINT = FIREBASE_DB_URL + '/familyData.json';
+
+    const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
+    let currentTab = 'week';
+    let targetDate = new Date();
+    let proxyEnabled = false;
+    let mobileFilter = 'all';
+    let monthSelectedDate = '';
+
+    function formatYMD(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+    function shiftDays(dt, offset) {
+      const res = new Date(dt);
+      res.setDate(res.getDate() + offset);
+      return res;
+    }
+    monthSelectedDate = formatYMD(new Date());
+
+    function buildDefaultState() {
+      const now = new Date();
+      return {
+        members: [
+          { id: 'm0', name: 'パパ', isAdmin: true,  state: 'work', label: '仕事中', note: '19:30頃帰宅' },
+          { id: 'm1', name: 'ママ', isAdmin: true,  state: 'home', label: '在宅', note: '夕飯準備中' },
+          { id: 'm2', name: '長男', isAdmin: false, state: 'out',  label: 'バイト', note: '22:00まで' },
+          { id: 'm3', name: '長女', isAdmin: false, state: 'work', label: '学校・部活', note: '18:00帰宅' }
+        ],
+        schedules: [
+          { id: 1, date: formatYMD(now), memberId: 'all', icon: '🗑️', time: '朝', title: '燃えるゴミ', createdBy: 'm1' },
+          { id: 2, date: formatYMD(now), memberId: 'm2', icon: '💼', time: '17:30', title: 'バイト', createdBy: 'm2' },
+          { id: 3, date: formatYMD(shiftDays(now, 2)), memberId: 'm3', icon: '🎂', time: '', title: '誕生日', createdBy: 'm1' }
+        ],
+        memos: [
+          { id: 1, authorId: 'm1', time: '今日 17:15', text: '今日の晩ごはんはカレーです！' }
+        ],
+        todos: [
+          { id: 1, text: '誕生日ケーキの予約', done: false },
+          { id: 2, text: '燃えるゴミ出し', done: true }
+        ],
+        links: [
+          { id: 1, title: '🚌 青森市営バス 時刻表', val: 'https://city.aomori.aomori.jp' },
+          { id: 2, title: '🏥 かかりつけ病院', val: '017-711-1111' }
+        ]
+      };
+    }
+
+    let store = buildDefaultState();
+    document.getElementById('schedDate').value = formatYMD(new Date());
+
+    async function persist() {
+      syncDropdowns();
+      drawScreen();
+      try {
+        await fetch(DB_ENDPOINT, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(store)
+        });
+      } catch (e) {
+        console.error('同期エラー:', e);
+      }
+    }
+
+    async function loadFromCloud() {
+      try {
+        const res = await fetch(DB_ENDPOINT);
+        const remoteData = await res.json();
+        if (remoteData && remoteData.members) {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (activeTag !== 'INPUT' && activeTag !== 'SELECT') {
+            store = remoteData;
+            if (!store.schedules) store.schedules = [];
+            if (!store.memos) store.memos = [];
+            if (!store.todos) store.todos = [];
+            if (!store.links) store.links = [];
+            syncDropdowns();
+            drawScreen();
+          }
+        } else {
+          await persist();
+        }
+      } catch (e) {
+        console.error('読込エラー:', e);
+      }
+    }
+
+    function switchMobileTab(sec) {
+      document.querySelectorAll('.sp-section').forEach(el => el.classList.remove('sp-active'));
+      document.querySelectorAll('.sp-nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('nav-' + sec).classList.add('active');
+      if (sec === 'memo') {
+        document.getElementById('sec-memo').classList.add('sp-active');
+        document.getElementById('sec-links').classList.add('sp-active');
+      } else {
+        document.getElementById('sec-' + sec).classList.add('sp-active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleQuickBox() {
+      const box = document.getElementById('quickBox');
+      const btn = document.getElementById('spToggleInputBtn');
+      box.classList.toggle('sp-collapsed');
+      btn.textContent = box.classList.contains('sp-collapsed') ? '＋ 予定を入れる（スタンプ・手入力）' : '▲ 入力欄をとじる';
+    }
+
+    function openQuickInputOnMobile() {
+      switchMobileTab('schedule');
+      document.getElementById('quickBox').classList.remove('sp-collapsed');
+      document.getElementById('spToggleInputBtn').textContent = '▲ 入力欄をとじる';
+      document.getElementById('schedTitle').focus();
+    }
+
+    function findMemberName(id) {
+      if (id === 'all') return '全員';
+      const found = store.members.find(m => m.id === id);
+      return found ? found.name : '不明';
+    }
+    function activeUser() {
+      const id = document.getElementById('currentUser').value || 'm0';
+      return store.members.find(m => m.id === id) || store.members[0];
+    }
+
+    function syncDropdowns() {
+      const uSel = document.getElementById('currentUser');
+      const keepU = uSel.value || 'm0';
+      uSel.innerHTML = store.members.map(m => `<option value="${m.id}">${m.name}${m.isAdmin ? '(管)' : ''}</option>`).join('');
+      uSel.value = store.members.some(m => m.id === keepU) ? keepU : 'm0';
+
+      const sSel = document.getElementById('schedMember');
+      const keepS = sSel.value;
+      sSel.innerHTML = store.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('') + `<option value="all">全員</option>`;
+
+      const pSel = document.getElementById('personalMember');
+      const keepP = pSel.value;
+      pSel.innerHTML = store.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      pSel.value = store.members.some(m => m.id === keepP) ? keepP : uSel.value;
+
+      refreshProxyBanner(keepS);
+    }
+
+    function refreshProxyBanner(targetVal) {
+      const me = activeUser();
+      const btn = document.getElementById('adminToggleBtn');
+      const sSel = document.getElementById('schedMember');
+      const box = document.getElementById('quickBox');
+      const msg = document.getElementById('roleNotice');
+      if (!me.isAdmin) proxyEnabled = false;
+
+      btn.style.display = me.isAdmin ? 'inline-block' : 'none';
+      if (proxyEnabled) {
+        btn.classList.add('is-admin');
+        btn.textContent = '🛡️ 代理: ON';
+        sSel.disabled = false;
+        if (targetVal) sSel.value = targetVal;
+        box.classList.add('admin-active');
+        msg.style.color = '#b91c1c';
+        msg.textContent = `🛡️ 【代理モード中】${me.name}として他の家族の予定も登録・削除できます`;
+      } else {
+        btn.classList.remove('is-admin');
+        btn.textContent = '🛡️ 代理: OFF';
+        sSel.disabled = true;
+        sSel.value = me.id;
+        box.classList.remove('admin-active');
+        msg.style.color = '#0b3b70';
+        msg.textContent = `🔒 ${me.name}の予定として登録されます` + (me.isAdmin ? '（他人の予定は上の「🛡️ 代理」をON）' : '');
+      }
+    }
+
+    function onUserChange() {
+      proxyEnabled = false;
+      refreshProxyBanner();
+      if (currentTab === 'personal') document.getElementById('personalMember').value = activeUser().id;
+      drawScreen();
+    }
+    function toggleAdminMode() {
+      if (!activeUser().isAdmin) return;
+      proxyEnabled = !proxyEnabled;
+      refreshProxyBanner();
+      drawCalendar();
+    }
+    function openMemberModal() {
+      document.getElementById('memberEditRows').innerHTML = store.members.map((m, i) => `
+        <div class="modal-row">
+          <span style="font-weight:bold; width:45px;">No.${i + 1}</span>
+          <input type="text" id="mName_${m.id}" value="${m.name}">
+          <label style="font-size:0.84rem; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="mAdm_${m.id}" ${m.isAdmin ? 'checked' : ''}> 管理者</label>
+        </div>
+      `).join('');
+      document.getElementById('memberModal').style.display = 'flex';
+    }
+    function closeMemberModal() { document.getElementById('memberModal').style.display = 'none'; }
+    function saveMemberSettings() {
+      store.members.forEach(m => {
+        const val = document.getElementById(`mName_${m.id}`).value.trim();
+        if (val) m.name = val;
+        m.isAdmin = document.getElementById(`mAdm_${m.id}`).checked;
+      });
+      closeMemberModal();
+      persist();
+    }
+
+    function quickAdd(icon, defText, forceId) {
+      const date = document.getElementById('schedDate').value || formatYMD(new Date());
+      const title = document.getElementById('schedTitle').value.trim() || defText;
+      const me = activeUser();
+      const memberId = forceId || (proxyEnabled ? document.getElementById('schedMember').value : me.id);
+      const time = document.getElementById('schedTime').value.trim();
+      store.schedules.push({ id: Date.now(), date, memberId, icon, time, title, createdBy: me.id });
+      document.getElementById('schedTitle').value = '';
+      persist();
+    }
+    function addSchedule() {
+      const date = document.getElementById('schedDate').value;
+      const me = activeUser();
+      const memberId = proxyEnabled ? document.getElementById('schedMember').value : me.id;
+      const icon = document.getElementById('schedIcon').value;
+      const time = document.getElementById('schedTime').value.trim();
+      const title = document.getElementById('schedTitle').value.trim();
+      if (!date || !title) return;
+      store.schedules.push({ id: Date.now(), date, memberId, icon, time, title, createdBy: me.id });
+      document.getElementById('schedTitle').value = '';
+      persist();
+    }
+    function deleteSchedule(id) {
+      const item = store.schedules.find(s => s.id === id);
+      const me = activeUser();
+      if (item && item.memberId !== me.id && item.memberId !== 'all' && !proxyEnabled) {
+        alert('他の家族の予定を削除するには、上の「🛡️ 代理」をONにしてください。');
+        return;
+      }
+      store.schedules = store.schedules.filter(s => s.id !== id);
+      persist();
+    }
+    function setViewMode(mode) {
+      currentTab = mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + mode).classList.add('active');
+      document.getElementById('personalFilterWrap').style.display = (mode === 'personal') ? 'inline-block' : 'none';
+      if (mode === 'personal') document.getElementById('personalMember').value = activeUser().id;
+      drawScreen();
+    }
+    function movePeriod(step) {
+      targetDate = (currentTab === 'month') ? new Date(targetDate.getFullYear(), targetDate.getMonth() + step, 1) : shiftDays(targetDate, step * 7);
+      drawScreen();
+    }
+    function goToday() { targetDate = new Date(); drawScreen(); }
+    function cycleStatus(idx) {
+      const states = [{ state: 'home', label: '在宅' }, { state: 'work', label: '仕事・学校' }, { state: 'out', label: '外出・バイト' }];
+      const m = store.members[idx];
+      const next = states[(states.findIndex(s => s.state === m.state) + 1) % states.length];
+      m.state = next.state; m.label = next.label;
+      const memo = prompt(`${m.name}のメモ（帰宅予定など）：`, m.note);
+      if (memo !== null) m.note = memo;
+      persist();
+    }
+    function addMemo() {
+      const text = document.getElementById('memoInput').value.trim();
+      if (!text) return;
+      const d = new Date();
+      const stamp = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      store.memos.unshift({ id: Date.now(), authorId: activeUser().id, time: stamp, text });
+      document.getElementById('memoInput').value = '';
+      persist();
+    }
+    function deleteMemo(id) { store.memos = store.memos.filter(m => m.id !== id); persist(); }
+    function addTodo() {
+      const text = document.getElementById('todoInput').value.trim();
+      if (!text) return;
+      store.todos.push({ id: Date.now(), text, done: false });
+      document.getElementById('todoInput').value = '';
+      persist();
+    }
+    function toggleTodo(id) { const t = store.todos.find(i => i.id === id); if (t) t.done = !t.done; persist(); }
+    function deleteTodo(id) { store.todos = store.todos.filter(i => i.id !== id); persist(); }
+    function addQuickLink() {
+      const title = document.getElementById('linkTitle').value.trim();
+      const val = document.getElementById('linkValue').value.trim();
+      if (!title || !val) return;
+      store.links.push({ id: Date.now(), title, val });
+      document.getElementById('linkTitle').value = '';
+      document.getElementById('linkValue').value = '';
+      persist();
+    }
+    function deleteQuickLink(id) { store.links = store.links.filter(l => l.id !== id); persist(); }
+
+    function badgeColor(memberId) {
+      if (memberId === 'all') return 'idx-all';
+      const idx = store.members.findIndex(m => m.id === memberId);
+      return idx > 0 ? `idx-${idx}` : '';
+    }
+    function makeBadge(item, withName = true) {
+      const nameTag = withName ? `<strong>[${findMemberName(item.memberId)}]</strong> ` : '';
+      const proxy = (item.createdBy && item.createdBy !== item.memberId && item.memberId !== 'all')
+        ? `<br><span class="proxy-tag">代理:${findMemberName(item.createdBy)}</span>` : '';
+      return `<div class="sched-item ${badgeColor(item.memberId)}">
+        <span class="del-x" onclick="event.stopPropagation(); deleteSchedule(${item.id})">×</span>
+        ${item.icon || '📌'} ${nameTag}${item.time ? item.time + ' ' : ''}${item.title}${proxy}
+      </div>`;
+    }
+    function mondayOf(d) {
+      const c = new Date(d);
+      const day = c.getDay();
+      c.setDate(c.getDate() + (day === 0 ? -6 : 1 - day));
+      return c;
+    }
+    function selectDateFromCell(dStr) {
+      document.getElementById('schedDate').value = dStr;
+      if (window.innerWidth <= 767) openQuickInputOnMobile();
+    }
+    function setSpFilter(id) {
+      mobileFilter = id;
+      drawCalendar();
+    }
+    function selectMonthDateMobile(dStr) {
+      monthSelectedDate = dStr;
+      document.getElementById('schedDate').value = dStr;
+      drawCalendar();
+    }
+
+    function drawCalendar() {
+      const today = formatYMD(new Date());
+      const area = document.getElementById('calendarContainer');
+      const isSp = window.innerWidth <= 767;
+
+      const memberChipsHtml = `<div class="sp-member-chip-bar">
+        <button type="button" class="sp-chip ${mobileFilter === 'all' ? 'active' : ''}" onclick="setSpFilter('all')">全員表示</button>
+        ${store.members.map(m => `<button type="button" class="sp-chip ${mobileFilter === m.id ? 'active' : ''}" onclick="setSpFilter('${m.id}')">${m.name}</button>`).join('')}
+      </div>`;
+
+      if (currentTab === 'month') {
+        const y = targetDate.getFullYear(), m = targetDate.getMonth();
+        const filterLabel = (mobileFilter === 'all') ? '' : `（${findMemberName(mobileFilter)}）`;
+        document.getElementById('calTitle').textContent = `${y}年 ${m + 1}月${filterLabel}`;
+        let cur = mondayOf(new Date(y, m, 1));
+        let html = memberChipsHtml + '<table class="cal-table"><thead><tr><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th class="sat">土</th><th class="sun">日</th></tr></thead><tbody>';
+        for (let r = 0; r < 6; r++) {
+          html += '<tr>';
+          for (let c = 0; c < 7; c++) {
+            const dStr = formatYMD(cur), w = cur.getDay();
+            const cls = w === 6 ? 'sat' : (w === 0 ? 'sun' : '');
+            let list = store.schedules.filter(s => s.date === dStr);
+            if (mobileFilter !== 'all') list = list.filter(s => s.memberId === mobileFilter || s.memberId === 'all');
+
+            const isSel = isSp && (dStr === monthSelectedDate);
+            const cellStyle = isSp
+              ? `height:54px; text-align:center; cursor:pointer; ${isSel ? 'outline:2px solid #165ba8; background:#eff6ff;' : ''}`
+              : `height:86px; cursor:pointer;`;
+            let cellInner = '';
+            if (isSp) {
+              const dots = list.slice(0, 4).map(x => {
+                const bg = x.memberId === 'all' ? '#7c3aed' : (x.memberId === 'm1' ? '#db2777' : (x.memberId === 'm2' ? '#16a34a' : (x.memberId === 'm3' ? '#d97706' : '#2563eb')));
+                return `<span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:${bg}; margin:0 1px;"></span>`;
+              }).join('');
+              cellInner = `<span class="day-num" style="margin-bottom:2px;">${cur.getDate()}</span><div>${dots}</div>`;
+            } else {
+              cellInner = `<span class="day-num">${cur.getDate()}</span>${list.map(x => makeBadge(x, mobileFilter === 'all')).join('')}`;
+            }
+            const clickFn = isSp ? `selectMonthDateMobile('${dStr}')` : `selectDateFromCell('${dStr}')`;
+            html += `<td class="${cls} ${dStr === today ? 'today' : ''} ${cur.getMonth() !== m ? 'other-month' : ''}" onclick="${clickFn}" style="${cellStyle}">${cellInner}</td>`;
+            cur = shiftDays(cur, 1);
+          }
+          html += '</tr>';
+          if (cur.getMonth() !== m && cur.getDay() === 1) break;
+        }
+        html += '</tbody></table>';
+
+        if (isSp) {
+          let selList = store.schedules.filter(s => s.date === monthSelectedDate);
+          if (mobileFilter !== 'all') selList = selList.filter(s => s.memberId === mobileFilter || s.memberId === 'all');
+          const dObj = new Date(monthSelectedDate);
+          html += `<div class="sp-day-card" style="margin-top:12px;">
+            <div class="sp-day-head" onclick="openQuickInputOnMobile()">
+              <span>📅 ${dObj.getMonth() + 1}/${dObj.getDate()}（${DAYS_JP[dObj.getDay()]}）の予定</span>
+              <span style="font-size:0.8rem; color:#165ba8;">＋この日に追加</span>
+            </div>
+            <div class="sp-day-body">${selList.length ? selList.map(x => makeBadge(x, mobileFilter === 'all')).join('') : '<span style="color:#94a3b8; font-size:0.85rem;">予定なし</span>'}</div>
+          </div>`;
+        }
+        area.innerHTML = html;
+        return;
+      }
+
+      const mon = mondayOf(targetDate), sun = shiftDays(mon, 6);
+      const pId = document.getElementById('personalMember').value;
+      document.getElementById('calTitle').textContent = `${mon.getMonth() + 1}/${mon.getDate()} 〜 ${sun.getMonth() + 1}/${sun.getDate()}`;
+
+      let pcHtml = '';
+      if (currentTab === 'group') {
+        let head = '<tr><th style="width:76px;">名前</th>';
+        for (let i = 0; i < 7; i++) {
+          const d = shiftDays(mon, i), w = d.getDay();
+          head += `<th class="${w === 6 ? 'sat' : (w === 0 ? 'sun' : '')}">${d.getMonth() + 1}/${d.getDate()}(${DAYS_JP[w]})</th>`;
+        }
+        let body = '';
+        [{ id: 'all', name: '全員' }, ...store.members].forEach(mem => {
+          body += `<tr><td style="font-weight:bold;background:#f8fafc;text-align:center;">${mem.name}</td>`;
+          for (let i = 0; i < 7; i++) {
+            const d = shiftDays(mon, i), dStr = formatYMD(d), w = d.getDay();
+            const list = store.schedules.filter(s => s.date === dStr && s.memberId === mem.id);
+            body += `<td class="${w === 6 ? 'sat' : (w === 0 ? 'sun' : '')} ${dStr === today ? 'today' : ''}" onclick="selectDateFromCell('${dStr}')" style="height:60px;cursor:pointer;">${list.map(x => makeBadge(x, false)).join('')}</td>`;
+          }
+          body += '</tr>';
+        });
+        pcHtml = `<table class="cal-table hide-on-sp"><thead>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      } else {
+        let head = '<tr>', row = '<tr>';
+        for (let i = 0; i < 7; i++) {
+          const d = shiftDays(mon, i), dStr = formatYMD(d), w = d.getDay();
+          const cls = w === 6 ? 'sat' : (w === 0 ? 'sun' : '');
+          head += `<th class="${cls}">${d.getMonth() + 1}/${d.getDate()}(${DAYS_JP[w]})</th>`;
+          let list = store.schedules.filter(s => s.date === dStr);
+          if (currentTab === 'personal') list = list.filter(s => s.memberId === pId || s.memberId === 'all');
+          row += `<td class="${cls} ${dStr === today ? 'today' : ''}" onclick="selectDateFromCell('${dStr}')" style="height:110px;cursor:pointer;">${list.map(x => makeBadge(x, currentTab === 'week')).join('') || '-'}</td>`;
+        }
+        pcHtml = `<table class="cal-table hide-on-sp"><thead>${head}</tr></thead><tbody>${row}</tr></tbody></table>`;
+      }
+
+      let cards = '';
+      for (let i = 0; i < 7; i++) {
+        const d = shiftDays(mon, i), dStr = formatYMD(d), w = d.getDay();
+        const cls = dStr === today ? 'today' : (w === 6 ? 'sat' : (w === 0 ? 'sun' : ''));
+        let list = store.schedules.filter(s => s.date === dStr);
+        if (currentTab === 'personal') list = list.filter(s => s.memberId === pId || s.memberId === 'all');
+        else if (mobileFilter !== 'all') list = list.filter(s => s.memberId === mobileFilter || s.memberId === 'all');
+
+        cards += `<div class="sp-day-card">
+          <div class="sp-day-head ${cls}" onclick="selectDateFromCell('${dStr}')">
+            <span>${d.getMonth() + 1}/${d.getDate()}（${DAYS_JP[w]}）</span>
+            <span style="font-size:0.78rem;color:#165ba8;">＋追加</span>
+          </div>
+          <div class="sp-day-body">${list.length ? list.map(x => makeBadge(x, currentTab !== 'personal' && mobileFilter === 'all')).join('') : '<span style="color:#94a3b8;font-size:0.8rem;">予定なし</span>'}</div>
+        </div>`;
+      }
+      area.innerHTML = pcHtml + `<div class="sp-card-list">${currentTab !== 'personal' ? memberChipsHtml : ''}${cards}</div>`;
+    }
+    function drawScreen() {
+      document.getElementById('statusList').innerHTML = store.members.map((m, i) => `
+        <div class="status-row">
+          <span class="member-name">${m.name}</span>
+          <span class="status-badge st-${m.state}">${m.label}</span>
+          <span class="st-note">${m.note}</span>
+          <button type="button" class="btn-mini" onclick="cycleStatus(${i})">変更</button>
+        </div>
+      `).join('');
+
+      drawCalendar();
+
+      document.getElementById('memoList').innerHTML = store.memos.map(m => `
+        <div class="memo-item">
+          <div><div class="memo-meta"><strong>${findMemberName(m.authorId)}</strong> ・ ${m.time}</div><div>${m.text}</div></div>
+          <span class="del-x" onclick="deleteMemo(${m.id})">×</span>
+        </div>
+      `).join('');
+
+      document.getElementById('todoList').innerHTML = store.todos.map(t => `
+        <div class="todo-item">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})">
+          <span class="${t.done ? 'todo-done' : ''}" style="flex:1;">${t.text}</span>
+          <span class="del-x" onclick="deleteTodo(${t.id})">×</span>
+        </div>
+      `).join('');
+
+      document.getElementById('quickLinkList').innerHTML = (store.links || []).map(l => {
+        const isTel = /^[0-9\-+()]+$/.test(l.val.replace(/\s/g, ''));
+        const href = isTel ? `tel:${l.val.replace(/[^0-9+]/g, '')}` : (l.val.startsWith('http') ? l.val : `https://${l.val}`);
+        return `<div class="todo-item">
+          <a href="${href}" ${isTel ? '' : 'target="_blank"'} style="flex:1;color:#165ba8;text-decoration:none;font-weight:bold;">${l.title}</a>
+          <span class="del-x" onclick="deleteQuickLink(${l.id})">×</span>
+        </div>`;
+      }).join('');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `family_desk_backup_${formatYMD(new Date())}.json`;
+      a.click();
+    }
+
+       /* Firebase リアルタイム同期開始 */
+        /* Firebase リアルタイム同期開始 */
+    const REAL_DB = atob('aHR0cHM6Ly9mYW1pbHktZGVzay1iMjg5YS1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20vZmFtaWx5RGF0YS5qc29u');
+
+
+
+    persist = async function() {
+      syncDropdowns();
+      drawScreen();
+      try {
+        await fetch(REAL_DB, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(store)
+        });
+      } catch (e) { console.error(e); }
+    };
+
+    loadFromCloud = async function() {
+      try {
+        const res = await fetch(REAL_DB);
+        const data = await res.json();
+        if (data && data.members) {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag !== 'INPUT' && tag !== 'SELECT') {
+            store = data;
+            store.schedules = store.schedules || [];
+            store.memos = store.memos || [];
+            store.todos = store.todos || [];
+            store.links = store.links || [];
+            syncDropdowns();
+            drawScreen();
+          }
+        } else {
+          await persist();
+        }
+      } catch (e) { console.error(e); }
+    };
+
+    syncDropdowns();
+    drawScreen();
+    loadFromCloud();
+    setInterval(loadFromCloud, 3000);
+  </script>
+</body>
+</html>
