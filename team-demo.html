@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Desk｜野球チーム専用連絡・出欠ボード（デモ版）</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #eef2f6; color: #1e293b; font-size: 14px; }
+    .td-header { background: linear-gradient(90deg, #064e3b 0%, #047857 100%); color: #fff; padding: 10px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 200; }
+    .td-logo { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 1.15rem; }
+    .td-logo span.badge { background: #f59e0b; color: #fff; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; }
+    .td-user-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .td-user-bar select, .td-user-bar button { padding: 6px 9px; border-radius: 4px; border: none; font-size: 0.84rem; cursor: pointer; }
+    .td-user-bar select { background: #fff; color: #0f172a; font-weight: bold; }
+    .btn-admin-toggle { background: #475569; color: #fff; font-weight: bold; }
+    .btn-admin-toggle.is-admin { background: #dc2626; color: #fff; }
+    .btn-reset { background: rgba(255,255,255,0.2); color: #fff; }
+    .active-user-strip { background: #d1fae5; border-bottom: 2px solid #059669; color: #064e3b; padding: 7px 18px; font-weight: bold; font-size: 0.88rem; }
+    .reminder-banner { max-width: 1280px; margin: 12px auto 0; padding: 0 14px; }
+    .reminder-box { background: #fef2f2; border: 2px solid #ef4444; border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .reminder-title { font-weight: bold; color: #b91c1c; font-size: 0.9rem; }
+    .reminder-item { background: #fff; border-left: 4px solid #dc2626; padding: 6px 10px; border-radius: 4px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .rem-badge { background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+    .portal-wrap { max-width: 1280px; margin: 14px auto; padding: 0 14px; display: grid; grid-template-columns: 350px 1fr; gap: 16px; }
+    .portlet { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+    .portlet-head { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; padding: 9px 14px; font-weight: bold; color: #064e3b; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .portlet-body { padding: 14px; }
+    .btn-primary { background: #047857; color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .btn-danger { background: #dc2626; color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .btn-mini { background: #e2e8f0; border: none; border-radius: 4px; padding: 5px 8px; font-size: 0.78rem; cursor: pointer; }
+    .att-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; text-align: center; }
+    .att-box { padding: 8px 4px; border-radius: 6px; font-weight: bold; }
+    .att-yes { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .att-no { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .att-tbd { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .att-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
+    .cal-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .cal-nav button { background: #fff; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .cal-title { font-weight: bold; font-size: 1rem; min-width: 130px; text-align: center; }
+    .cal-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: fixed; }
+    .cal-table th, .cal-table td { border: 1px solid #cbd5e1; padding: 5px; vertical-align: top; word-wrap: break-word; }
+    .cal-table th { background: #f1f5f9; text-align: center; }
+    .cal-table th.sat, .cal-table td.sat { color: #1d4ed8; background: #eff6ff; }
+    .cal-table th.sun, .cal-table td.sun, .cal-table th.hol, .cal-table td.hol { color: #dc2626; background: #fef2f2; }
+    .cal-table td.today { background: #fef9c3 !important; }
+    .day-head-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 2px; margin-bottom: 4px; }
+    .day-num { font-weight: bold; font-size: 0.85rem; }
+    .hol-name { font-size: 0.66rem; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 0 4px; border-radius: 3px; font-weight: bold; }
+    .other-month { opacity: 0.42; }
+    .sched-item { background: #ecfdf5; border-left: 3px solid #059669; padding: 5px 6px; border-radius: 4px; margin-bottom: 4px; font-size: 0.78rem; line-height: 1.35; cursor: pointer; color: #1e293b; }
+    .sched-item.is-game { background: #eff6ff; border-left-color: #2563eb; }
+    .sched-item.is-duty { background: #fef3c7; border-left-color: #d97706; }
+    .edit-pill { display: inline-block; font-size: 0.68rem; background: rgba(255,255,255,0.9); border: 1px solid #94a3b8; padding: 0 4px; border-radius: 3px; margin-left: 4px; font-weight: bold; }
+    .del-x { float: right; color: #64748b; cursor: pointer; font-weight: bold; margin-left: 6px; padding: 0 3px; }
+    .memo-item { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 5px; }
+    .todo-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+    .todo-done { text-decoration: line-through; color: #94a3b8; }
+    .shop-banner { display: block; background: linear-gradient(90deg, #ea580c, #f97316); color: #fff; text-align: center; font-weight: bold; padding: 10px; border-radius: 6px; text-decoration: none; margin-bottom: 10px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 999; justify-content: center; align-items: center; padding: 14px; overflow-y: auto; }
+    .modal-card { background: #fff; width: 100%; max-width: 480px; border-radius: 10px; padding: 18px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-btn { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 4px; font-size: 0.78rem; font-weight: bold; cursor: pointer; text-align: center; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: bold; color: #475569; margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; background: #fff; }
+    .sp-card-list, .sp-bottom-nav, .sp-fab { display: none; }
+    @media (max-width: 767px) {
+      body { padding-bottom: 72px; font-size: 15px; }
+      .portal-wrap { display: block; margin: 10px auto; padding: 0 10px; }
+      .sp-section { display: none; }
+      .sp-section.sp-active { display: block; }
+      .cal-table.hide-on-sp { display: none; }
+      .sp-card-list { display: block; }
+      .sp-day-card { border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+      .sp-day-head { background: #f1f5f9; padding: 7px 10px; font-weight: bold; display: flex; justify-content: space-between; cursor: pointer; }
+      .sp-day-head.sat { color: #1d4ed8; background: #eff6ff; }
+      .sp-day-head.sun, .sp-day-head.hol { color: #dc2626; background: #fef2f2; }
+      .sp-day-head.today { background: #fef08a; }
+      .sp-day-body { padding: 8px 10px; }
+      .sp-fab { display: flex; justify-content: center; align-items: center; position: fixed; right: 16px; bottom: 72px; width: 54px; height: 54px; background: #047857; color: #fff; font-size: 1.8rem; border-radius: 50%; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.28); z-index: 300; }
+      .sp-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; width: 100%; height: 60px; background: #fff; border-top: 1px solid #cbd5e1; z-index: 250; }
+      .sp-nav-btn { flex: 1; border: none; background: none; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.72rem; color: #64748b; }
+      .sp-nav-btn.active { color: #047857; font-weight: bold; background: #f0fdf4; }
+    }
+  </style>
+</head>
+<body>
+  <header class="td-header">
+    <div class="td-logo">
+      <span>⚾ 青森ベースボールクラブ</span>
+      <span class="badge">Team Desk デモ</span>
+    </div>
+    <div class="td-user-bar">
+      <select id="currentUser" onchange="onUserChange()"></select>
+      <button type="button" id="adminToggleBtn" class="btn-admin-toggle" onclick="toggleAdminMode()">🛡️ 監督・幹事: OFF</button>
+      <button type="button" class="btn-reset" onclick="resetDemoData()">🔄 初期データに戻す</button>
+    </div>
+  </header>
+
+  <div class="active-user-strip" id="activeUserStrip"></div>
+  <div class="reminder-banner" id="reminderBanner" style="display:none;"></div>
+
+  <div class="portal-wrap">
+    <!-- 左カラム：次の試合出欠・道具当番・スポーツ店注文リンク -->
+    <div>
+      <div class="portlet sp-section sp-active" id="sec-att">
+        <div class="portlet-head"><span>🙋 次の試合・練習の出欠確認</span></div>
+        <div class="portlet-body">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong id="nextEventTitle" style="color:#064e3b; font-size:0.95rem;"></strong>
+              <button type="button" class="btn-mini" onclick="editNextEvent()">変更</button>
+            </div>
+            <div id="nextEventPlace" style="font-size:0.8rem; color:#475569; margin-top:2px;"></div>
+          </div>
+
+          <div class="att-summary" id="attSummary"></div>
+          <div id="attMemberList"></div>
+        </div>
+      </div>
+
+      <div class="portlet sp-section" id="sec-todo">
+        <div class="portlet-head"><span>🎒 道具当番・買い出しリスト</span></div>
+        <div class="portlet-body">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="todoInput" placeholder="例：試合球M号2ダース、氷" style="flex:1; padding:7px 8px; border:1px solid #cbd5e1; border-radius:4px;">
+            <button type="button" class="btn-primary" onclick="addTodo()">追加</button>
+          </div>
+          <div id="todoList"></div>
+        </div>
+      </div>
+
+      <div class="portlet sp-section" id="sec-links">
+        <div class="portlet-head"><span>🏪 提携スポーツ店・球場マップ</span></div>
+        <div class="portlet-body">
+          <a href="line://" class="shop-banner">🛒 〇〇スポーツ店へボール・道具注文／LINE相談</a>
+          <div id="quickLinkList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右カラム：試合・練習カレンダー＆監督・連絡網 -->
+    <div>
+      <div class="portlet sp-section sp-active" id="sec-schedule">
+        <div class="portlet-head">
+          <span>📅 試合・練習・グラウンド予定</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn-mini" id="tab-week" onclick="setViewMode('week')">週間</button>
+            <button type="button" class="btn-mini" id="tab-month" onclick="setViewMode('month')">月間</button>
+          </div>
+        </div>
+        <div class="portlet-body">
+          <div class="cal-nav">
+            <button type="button" onclick="movePeriod(-1)">◀ 前へ</button>
+            <button type="button" onclick="goToday()">今日</button>
+            <button type="button" onclick="movePeriod(1)">次へ ▶</button>
+            <span class="cal-title" id="calTitle"></span>
+            <button type="button" class="btn-primary" style="margin-left:auto;" onclick="openScheduleModal(null, formatYMD(new Date()))">＋ 予定追加</button>
+          </div>
+          <div style="font-size:0.78rem; color:#475569; margin-bottom:8px;">💡 日付枠タップで新規登録、予定の <strong>「✏️変更」</strong> で編集・削除できます</div>
+          <div style="overflow-x:auto;" id="calendarContainer"></div>
+        </div>
+      </div>
+
+      <div class="portlet sp-section sp-active" id="sec-memo">
+        <div class="portlet-head"><span>📢 監督・連絡網（雨天中止・配車・既読確認）</span></div>
+        <div class="portlet-body">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="memoInput" placeholder="例：明日の練習は雨天のため体育館集合です" style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:4px;">
+            <button type="button" class="btn-primary" onclick="addMemo()">投稿</button>
+          </div>
+          <div id="memoList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 試合・練習・当番の登録＆編集モーダル -->
+  <div class="modal-bg" id="scheduleModal">
+    <div class="modal-card">
+      <h3 id="schedModalTitle" style="margin:0 0 10px; color:#064e3b;">📅 試合・練習予定の登録</h3>
+
+      <div style="font-size:0.78rem; font-weight:bold; color:#475569; margin-bottom:5px;">▼ 野球項目をワンタップ選択</div>
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" onclick="applyPreset('🏆', '公式戦', 'game')">🏆 公式戦</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('⚾', '練習試合', 'game')">⚾ 練習試合</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('🏃', '全体練習', 'prac')">🏃 全体練習</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('🧹', 'グラウンド整備', 'duty')">🧹 整備当番</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('⚖️', '審判当番', 'duty')">⚖️ 審判当番</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('🚗', '配車当番', 'duty')">🚗 配車当番</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('🍻', '納会・懇親会', 'prac')">🍻 懇親会</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('💰', '部費・大会費期限', 'duty')">💰 会費期限</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('📌', '', 'prac')">✏️ 自由入力</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>日付</label>
+          <input type="date" id="modalDate">
+        </div>
+        <div class="form-group">
+          <label>種別</label>
+          <select id="modalCat">
+            <option value="game">試合（青色）</option>
+            <option value="prac">練習・行事（緑色）</option>
+            <option value="duty">当番・期限（黄色）</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>集合・開始時間</label>
+          <select id="modalStartTime"></select>
+        </div>
+        <div class="form-group">
+          <label>終了時間（任意）</label>
+          <select id="modalEndTime"></select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>予定内容・対戦相手・球場名（必須）</label>
+        <input type="text" id="modalTitle" placeholder="例：練習試合 vs 津軽クラブ（合浦球場）">
+      </div>
+
+      <div class="form-group">
+        <label style="background:#fef2f2; border:1px solid #fca5a5; padding:8px 10px; border-radius:6px; display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; color:#b91c1c; font-size:0.85rem;">
+          <input type="checkbox" id="modalReminder" style="width:17px; height:17px;">
+          <span>⏰ 重要リマインダー（画面最上部に赤枠通知）</span>
+        </label>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
+        <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none;" onclick="deleteFromModal()">削除する</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn-mini" style="padding:8px 14px;" onclick="closeScheduleModal()">閉じる</button>
+          <button type="button" class="btn-primary" style="padding:8px 18px;" onclick="saveScheduleModal()">保存する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="sp-fab" onclick="openScheduleModal(null, formatYMD(new Date()))">＋</button>
+
+  <nav class="sp-bottom-nav">
+    <button type="button" class="sp-nav-btn active" id="nav-att" onclick="switchMobileTab('att')"><span style="font-size:1.2rem;">🙋</span>出欠</button>
+    <button type="button" class="sp-nav-btn" id="nav-schedule" onclick="switchMobileTab('schedule')"><span style="font-size:1.2rem;">📅</span>日程</button>
+    <button type="button" class="sp-nav-btn" id="nav-memo" onclick="switchMobileTab('memo')"><span style="font-size:1.2rem;">📢</span>連絡網</button>
+    <button type="button" class="sp-nav-btn" id="nav-todo" onclick="switchMobileTab('todo')"><span style="font-size:1.2rem;">🎒</span>道具・店</button>
+  </nav>
+  <script>
+    const JP_HOLIDAYS = {
+      '2026-01-01': '元日', '2026-01-12': '成人の日', '2026-02-11': '建国記念の日', '2026-02-23': '天皇誕生日',
+      '2026-03-20': '春分の日', '2026-04-29': '昭和の日', '2026-05-03': '憲法記念日', '2026-05-04': 'みどりの日',
+      '2026-05-05': 'こどもの日', '2026-05-06': '振替休日', '2026-07-20': '海の日', '2026-08-11': '山の日',
+      '2026-09-21': '敬老の日', '2026-09-22': '国民の休日', '2026-09-23': '秋分の日', '2026-10-12': 'スポーツの日',
+      '2026-11-03': '文化の日', '2026-11-23': '勤労感謝の日',
+      '2027-01-01': '元日', '2027-01-11': '成人の日', '2027-02-11': '建国記念の日', '2027-02-23': '天皇誕生日',
+      '2027-03-21': '春分の日', '2027-03-22': '振替休日', '2027-04-29': '昭和の日', '2027-05-03': '憲法記念日',
+      '2027-05-04': 'みどりの日', '2027-05-05': 'こどもの日', '2027-07-19': '海の日', '2027-08-11': '山の日',
+      '2027-09-20': '敬老の日', '2027-09-23': '秋分の日', '2027-10-11': 'スポーツの日', '2027-11-03': '文化の日',
+      '2027-11-23': '勤労感謝の日'
+    };
+
+    const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
+    const STORAGE_KEY = 'team_desk_baseball_demo_v1';
+    let currentTab = 'week';
+    let targetDate = new Date();
+    let adminMode = false;
+    let editingId = null;
+
+    function formatYMD(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+    function shiftDays(dt, offset) {
+      const res = new Date(dt);
+      res.setDate(res.getDate() + offset);
+      return res;
+    }
+
+    function buildDefaultDemo() {
+      const now = new Date();
+      const sat = shiftDays(now, (6 - now.getDay() + 7) % 7 || 7);
+      const sun = shiftDays(sat, 1);
+      return {
+        members: [
+          { id: 'p0', name: '監督・佐藤', isAdmin: true },
+          { id: 'p1', name: '主将・田中 (#10)', isAdmin: true },
+          { id: 'p2', name: '鈴木 (#1)', isAdmin: false },
+          { id: 'p3', name: '高橋 (#2)', isAdmin: false },
+          { id: 'p4', name: '伊藤 (#6)', isAdmin: false },
+          { id: 'p5', name: '渡辺 (#8)', isAdmin: false },
+          { id: 'p6', name: '山本 (#18)', isAdmin: false },
+          { id: 'p7', name: '中村 (#24)', isAdmin: false },
+          { id: 'p8', name: '小林 (#27)', isAdmin: false },
+          { id: 'p9', name: '加藤 (#33)', isAdmin: false }
+        ],
+        nextEvent: {
+          title: `${sun.getMonth() + 1}/${sun.getDate()}(日) 練習試合 vs 津軽クラブ`,
+          place: '集合 08:00 / 合浦公園野球場（白ユニフォーム）',
+          att: { p0: 'yes', p1: 'yes', p2: 'yes', p3: 'yes', p4: 'yes', p5: 'yes', p6: 'yes', p7: 'no', p8: 'yes', p9: 'tbd' }
+        },
+        schedules: [
+          { id: 1, date: formatYMD(sat), cat: 'prac', time: '09:00〜12:00', title: '🏃 全体練習（市民グラウンド）', reminder: false },
+          { id: 2, date: formatYMD(sun), cat: 'game', time: '08:30〜', title: '⚾ 練習試合 vs 津軽クラブ', reminder: false },
+          { id: 3, date: formatYMD(shiftDays(now, 3)), cat: 'duty', time: '', title: '💰 春季大会参加費 振込期限', reminder: true }
+        ],
+        memos: [
+          { id: 1, authorId: 'p0', time: '今日 18:10', text: '日曜の練習試合は8:00現地集合です。試合球は田中が持参します。', reads: ['p0', 'p1', 'p2', 'p4', 'p5', 'p8'] }
+        ],
+        todos: [
+          { id: 1, text: '試合球（M号 2ダース）準備（担当：田中）', done: true },
+          { id: 2, text: 'ロジンバッグ・コールドスプレー補充', done: false },
+          { id: 3, text: 'ベース・ラインカー積み込み（担当：鈴木）', done: false }
+        ],
+        links: [
+          { id: 1, title: '📍 合浦公園野球場（Googleマップ）', url: 'https://google.com' },
+          { id: 2, title: '📍 青森県営野球場（Googleマップ）', url: 'https://google.com' }
+        ]
+      };
+    }
+
+    let store = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || buildDefaultDemo();
+    function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); drawScreen(); }
+    function resetDemoData() {
+      if (!confirm('デモデータを初期状態に戻しますか？')) return;
+      store = buildDefaultDemo();
+      saveStore();
+    }
+
+    function activeUser() {
+      const id = document.getElementById('currentUser').value || 'p1';
+      return store.members.find(m => m.id === id) || store.members[0];
+    }
+    function findName(id) {
+      const m = store.members.find(x => x.id === id);
+      return m ? m.name : '不明';
+    }
+
+    function syncUserDropdown() {
+      const sel = document.getElementById('currentUser');
+      const keep = sel.value || 'p1';
+      sel.innerHTML = store.members.map(m => `<option value="${m.id}">${m.name}${m.isAdmin ? '(幹)' : ''}</option>`).join('');
+      sel.value = store.members.some(m => m.id === keep) ? keep : 'p1';
+      const me = activeUser();
+      const btn = document.getElementById('adminToggleBtn');
+      if (!me.isAdmin) adminMode = false;
+      btn.style.display = me.isAdmin ? 'inline-block' : 'none';
+      btn.classList.toggle('is-admin', adminMode);
+      btn.textContent = adminMode ? '🛡️ 監督・幹事: ON' : '🛡️ 監督・幹事: OFF';
+      document.getElementById('activeUserStrip').textContent = adminMode
+        ? `🛡️ 【監督・幹事モード】${me.name} が全員の出欠・日程を管理中`
+        : `👤 いま操作中：${me.name}（下のボタンで自分の出欠や既読をワンタップ変更できます）`;
+    }
+
+    function onUserChange() { adminMode = false; drawScreen(); }
+    function toggleAdminMode() { adminMode = !adminMode; drawScreen(); }
+
+    function setAtt(memberId, status) {
+      const me = activeUser();
+      if (memberId !== me.id && !adminMode) {
+        alert('他の選手の出欠を変更するには、上の「🛡️ 監督・幹事」をONにしてください。');
+        return;
+      }
+      store.nextEvent.att[memberId] = status;
+      saveStore();
+    }
+
+    function editNextEvent() {
+      const t = prompt('試合・練習のタイトル：', store.nextEvent.title);
+      if (t !== null && t.trim()) store.nextEvent.title = t.trim();
+      const p = prompt('集合時間・球場・ユニフォームなど：', store.nextEvent.place);
+      if (p !== null) store.nextEvent.place = p.trim();
+      saveStore();
+    }
+    function initTimeSelects() {
+      const s = document.getElementById('modalStartTime'), e = document.getElementById('modalEndTime');
+      if (s.options.length > 0) return;
+      let opts = '<option value="">指定なし</option>';
+      for (let h = 6; h <= 22; h++) {
+        for (let m of ['00', '30']) {
+          const t = `${String(h).padStart(2, '0')}:${m}`;
+          opts += `<option value="${t}">${t}</option>`;
+        }
+      }
+      s.innerHTML = opts; e.innerHTML = opts;
+    }
+
+    function applyPreset(icon, title, cat) {
+      document.getElementById('modalCat').value = cat;
+      if (title) document.getElementById('modalTitle').value = `${icon} ${title}`;
+      document.getElementById('modalTitle').focus();
+    }
+
+    function openScheduleModal(id, dateStr) {
+      initTimeSelects();
+      editingId = id;
+      const delBtn = document.getElementById('modalDeleteBtn');
+      if (id) {
+        const item = store.schedules.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('schedModalTitle').textContent = '✏️ 試合・練習予定の変更';
+        document.getElementById('modalDate').value = item.date;
+        document.getElementById('modalCat').value = item.cat || 'prac';
+        const parts = (item.time || '').split('〜');
+        document.getElementById('modalStartTime').value = parts[0] || '';
+        document.getElementById('modalEndTime').value = parts[1] || '';
+        document.getElementById('modalTitle').value = item.title;
+        document.getElementById('modalReminder').checked = !!item.reminder;
+        delBtn.style.display = 'inline-block';
+      } else {
+        document.getElementById('schedModalTitle').textContent = '📅 試合・練習予定の登録';
+        document.getElementById('modalDate').value = dateStr || formatYMD(new Date());
+        document.getElementById('modalCat').value = 'game';
+        document.getElementById('modalStartTime').value = '';
+        document.getElementById('modalEndTime').value = '';
+        document.getElementById('modalTitle').value = '';
+        document.getElementById('modalReminder').checked = false;
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('scheduleModal').style.display = 'flex';
+    }
+
+    function closeScheduleModal() { document.getElementById('scheduleModal').style.display = 'none'; editingId = null; }
+
+    function saveScheduleModal() {
+      const date = document.getElementById('modalDate').value;
+      const cat = document.getElementById('modalCat').value;
+      const st = document.getElementById('modalStartTime').value;
+      const et = document.getElementById('modalEndTime').value;
+      const time = (st && et) ? `${st}〜${et}` : (st ? `${st}〜` : '');
+      const title = document.getElementById('modalTitle').value.trim();
+      const reminder = document.getElementById('modalReminder').checked;
+      if (!date || !title) { alert('日付と内容を入力してください。'); return; }
+      if (editingId) {
+        const idx = store.schedules.findIndex(x => x.id === editingId);
+        if (idx !== -1) store.schedules[idx] = { ...store.schedules[idx], date, cat, time, title, reminder };
+      } else {
+        store.schedules.push({ id: Date.now(), date, cat, time, title, reminder });
+      }
+      closeScheduleModal();
+      saveStore();
+    }
+
+    function deleteFromModal() {
+      if (!editingId || !confirm('この予定を削除しますか？')) return;
+      store.schedules = store.schedules.filter(x => x.id !== editingId);
+      closeScheduleModal();
+      saveStore();
+    }
+
+    function setViewMode(m) { currentTab = m; drawCalendar(); }
+    function movePeriod(step) {
+      targetDate = (currentTab === 'month') ? new Date(targetDate.getFullYear(), targetDate.getMonth() + step, 1) : shiftDays(targetDate, step * 7);
+      drawCalendar();
+    }
+    function goToday() { targetDate = new Date(); drawCalendar(); }
+
+    function mondayOf(d) {
+      const c = new Date(d);
+      const day = c.getDay();
+      c.setDate(c.getDate() + (day === 0 ? -6 : 1 - day));
+      return c;
+    }
+
+    function makeBadge(x) {
+      const cls = x.cat === 'game' ? 'is-game' : (x.cat === 'duty' ? 'is-duty' : '');
+      const rem = x.reminder ? '⏰' : '';
+      return `<div class="sched-item ${cls}" onclick="event.stopPropagation(); openScheduleModal(${x.id}, null)">
+        ${rem}${x.time ? x.time + ' ' : ''}${x.title}<span class="edit-pill">✏️変更</span>
+      </div>`;
+    }
+
+    function drawCalendar() {
+      const today = formatYMD(new Date());
+      const area = document.getElementById('calendarContainer');
+      if (currentTab === 'month') {
+        const y = targetDate.getFullYear(), m = targetDate.getMonth();
+        document.getElementById('calTitle').textContent = `${y}年 ${m + 1}月`;
+        let cur = mondayOf(new Date(y, m, 1));
+        let html = '<table class="cal-table"><thead><tr><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th class="sat">土</th><th class="sun">日</th></tr></thead><tbody>';
+        for (let r = 0; r < 6; r++) {
+          html += '<tr>';
+          for (let c = 0; c < 7; c++) {
+            const dStr = formatYMD(cur), w = cur.getDay(), hol = JP_HOLIDAYS[dStr] || '';
+            const cls = hol ? 'hol' : (w === 0 ? 'sun' : (w === 6 ? 'sat' : ''));
+            const list = store.schedules.filter(s => s.date === dStr);
+            const holTag = hol ? `<span class="hol-name">${hol}</span>` : '';
+            html += `<td class="${cls} ${dStr === today ? 'today' : ''} ${cur.getMonth() !== m ? 'other-month' : ''}" onclick="openScheduleModal(null, '${dStr}')" style="height:82px;cursor:pointer;">
+              <div class="day-head-line"><span class="day-num">${cur.getDate()}</span>${holTag}</div>
+              ${list.map(makeBadge).join('')}
+            </td>`;
+            cur = shiftDays(cur, 1);
+          }
+          html += '</tr>';
+          if (cur.getMonth() !== m && cur.getDay() === 1) break;
+        }
+        area.innerHTML = html + '</tbody></table>';
+        return;
+      }
+
+      const mon = mondayOf(targetDate), sun = shiftDays(mon, 6);
+      document.getElementById('calTitle').textContent = `${mon.getMonth() + 1}/${mon.getDate()} 〜 ${sun.getMonth() + 1}/${sun.getDate()}`;
+      let head = '<tr>', row = '<tr>', cards = '';
+      for (let i = 0; i < 7; i++) {
+        const d = shiftDays(mon, i), dStr = formatYMD(d), w = d.getDay(), hol = JP_HOLIDAYS[dStr] || '';
+        const cls = hol ? 'hol' : (w === 0 ? 'sun' : (w === 6 ? 'sat' : ''));
+        const holSub = hol ? `<br><span class="hol-name">${hol}</span>` : '';
+        const list = store.schedules.filter(s => s.date === dStr);
+        head += `<th class="${cls}">${d.getMonth() + 1}/${d.getDate()}(${DAYS_JP[w]})${holSub}</th>`;
+        row += `<td class="${cls} ${dStr === today ? 'today' : ''}" onclick="openScheduleModal(null, '${dStr}')" style="height:105px;cursor:pointer;">${list.map(makeBadge).join('') || '-'}</td>`;
+        cards += `<div class="sp-day-card">
+          <div class="sp-day-head ${dStr === today ? 'today' : cls}" onclick="openScheduleModal(null, '${dStr}')">
+            <span>${d.getMonth() + 1}/${d.getDate()}（${DAYS_JP[w]}）${hol ? ' ' + hol : ''}</span>
+            <span style="font-size:0.78rem;color:#047857;">＋追加</span>
+          </div>
+          <div class="sp-day-body">${list.length ? list.map(makeBadge).join('') : '<span style="color:#94a3b8;font-size:0.8rem;">予定なし</span>'}</div>
+        </div>`;
+      }
+      area.innerHTML = `<table class="cal-table hide-on-sp"><thead>${head}</tr></thead><tbody>${row}</tr></tbody></table><div class="sp-card-list">${cards}</div>`;
+    }
+    function addMemo() {
+      const text = document.getElementById('memoInput').value.trim();
+      if (!text) return;
+      const d = new Date();
+      const stamp = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      store.memos.unshift({ id: Date.now(), authorId: activeUser().id, time: stamp, text, reads: [activeUser().id] });
+      document.getElementById('memoInput').value = '';
+      saveStore();
+    }
+    function toggleRead(id) {
+      const m = store.memos.find(x => x.id === id);
+      if (!m) return;
+      const me = activeUser().id;
+      m.reads = m.reads.includes(me) ? m.reads.filter(x => x !== me) : [...m.reads, me];
+      saveStore();
+    }
+    function deleteMemo(id) { store.memos = store.memos.filter(x => x.id !== id); saveStore(); }
+
+    function addTodo() {
+      const text = document.getElementById('todoInput').value.trim();
+      if (!text) return;
+      store.todos.push({ id: Date.now(), text, done: false });
+      document.getElementById('todoInput').value = '';
+      saveStore();
+    }
+    function toggleTodo(id) { const t = store.todos.find(x => x.id === id); if (t) t.done = !t.done; saveStore(); }
+    function deleteTodo(id) { store.todos = store.todos.filter(x => x.id !== id); saveStore(); }
+
+    function switchMobileTab(sec) {
+      document.querySelectorAll('.sp-section').forEach(el => el.classList.remove('sp-active'));
+      document.querySelectorAll('.sp-nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('nav-' + sec).classList.add('active');
+      if (sec === 'todo') {
+        document.getElementById('sec-todo').classList.add('sp-active');
+        document.getElementById('sec-links').classList.add('sp-active');
+      } else {
+        document.getElementById('sec-' + sec).classList.add('sp-active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReminders() {
+      const banner = document.getElementById('reminderBanner');
+      const todayMs = new Date(formatYMD(new Date()) + 'T00:00:00').getTime();
+      const items = store.schedules.filter(s => s.reminder).map(s => {
+        const diff = Math.round((new Date(s.date + 'T00:00:00').getTime() - todayMs) / 86400000);
+        return { ...s, diff };
+      }).filter(s => s.diff >= -3 && s.diff <= 14);
+
+      if (!items.length) { banner.style.display = 'none'; return; }
+      banner.innerHTML = `<div class="reminder-box">
+        <div class="reminder-title">⏰ チーム重要リマインダー</div>
+        ${items.map(x => `<div class="reminder-item" onclick="openScheduleModal(${x.id}, null)">
+          <div><span class="rem-badge">${x.diff <= 0 ? '今日が期限！' : 'あと' + x.diff + '日'}</span>${x.date.slice(5).replace('-', '/')} ${x.title}</div>
+          <span class="edit-pill">✏️変更</span>
+        </div>`).join('')}
+      </div>`;
+      banner.style.display = 'block';
+    }
+
+    function drawScreen() {
+      syncUserDropdown();
+      renderReminders();
+
+      document.getElementById('nextEventTitle').textContent = store.nextEvent.title;
+      document.getElementById('nextEventPlace').textContent = store.nextEvent.place;
+      let yesCnt = 0, noCnt = 0, tbdCnt = 0;
+      store.members.forEach(m => {
+        const st = store.nextEvent.att[m.id] || 'tbd';
+        if (st === 'yes') yesCnt++; else if (st === 'no') noCnt++; else tbdCnt++;
+      });
+      document.getElementById('attSummary').innerHTML = `
+        <div class="att-box att-yes">⚾ 参加<br><span style="font-size:1.2rem;">${yesCnt}</span>名</div>
+        <div class="att-box att-no">🙅 欠席<br><span style="font-size:1.2rem;">${noCnt}</span>名</div>
+        <div class="att-box att-tbd">🔺 未定<br><span style="font-size:1.2rem;">${tbdCnt}</span>名</div>
+      `;
+
+      document.getElementById('attMemberList').innerHTML = store.members.map(m => {
+        const st = store.nextEvent.att[m.id] || 'tbd';
+        return `<div class="att-row">
+          <span style="font-weight:bold; font-size:0.86rem;">${m.name}</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" onclick="setAtt('${m.id}','yes')" style="padding:4px 8px; border-radius:4px; border:1px solid #16a34a; cursor:pointer; font-weight:bold; font-size:0.78rem; background:${st === 'yes' ? '#16a34a' : '#fff'}; color:${st === 'yes' ? '#fff' : '#16a34a'};">参加</button>
+            <button type="button" onclick="setAtt('${m.id}','no')" style="padding:4px 8px; border-radius:4px; border:1px solid #dc2626; cursor:pointer; font-weight:bold; font-size:0.78rem; background:${st === 'no' ? '#dc2626' : '#fff'}; color:${st === 'no' ? '#fff' : '#dc2626'};">欠席</button>
+            <button type="button" onclick="setAtt('${m.id}','tbd')" style="padding:4px 7px; border-radius:4px; border:1px solid #94a3b8; cursor:pointer; font-size:0.78rem; background:${st === 'tbd' ? '#64748b' : '#fff'}; color:${st === 'tbd' ? '#fff' : '#64748b'};">未定</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      drawCalendar();
+
+      document.getElementById('memoList').innerHTML = store.memos.map(m => {
+        const iRead = m.reads.includes(activeUser().id);
+        const names = m.reads.map(findName).join('・');
+        return `<div class="memo-item">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="font-size:0.76rem; color:#64748b;"><strong>${findName(m.authorId)}</strong> ・ ${m.time}</span>
+            <span class="del-x" onclick="deleteMemo(${m.id})">×</span>
+          </div>
+          <div>${m.text}</div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem;">
+            <button type="button" onclick="toggleRead(${m.id})" style="padding:2px 9px; border-radius:12px; border:1px solid #047857; cursor:pointer; font-weight:bold; background:${iRead ? '#047857' : '#fff'}; color:${iRead ? '#fff' : '#047857'};">👍 見たよ (${m.reads.length}/${store.members.length}人)</button>
+            <span style="color:#64748b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${names}</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('todoList').innerHTML = store.todos.map(t => `
+        <div class="todo-item">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})">
+          <span class="${t.done ? 'todo-done' : ''}" style="flex:1;">${t.text}</span>
+          <span class="del-x" onclick="deleteTodo(${t.id})">×</span>
+        </div>
+      `).join('');
+
+      document.getElementById('quickLinkList').innerHTML = store.links.map(l => `
+        <div class="todo-item">
+          <a href="${l.url}" target="_blank" style="flex:1; color:#047857; text-decoration:none; font-weight:bold;">${l.title}</a>
+        </div>
+      `).join('');
+    }
+
+    drawScreen();
+  </script>
+</body>
+</html>
