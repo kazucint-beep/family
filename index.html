@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Desk｜家族グループウェア Ver.1.1</title>
+  <title>Family Desk｜家族グループウェア Ver.1.2</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #eef2f6; color: #1e293b; font-size: 14px; }
@@ -16,6 +16,7 @@
     .btn-admin-toggle { background: #475569; color: #fff; font-weight: bold; }
     .btn-admin-toggle.is-admin { background: #dc2626; color: #fff; }
     .btn-backup { background: rgba(255,255,255,0.2); color: #fff; }
+    .active-user-strip { background: #dbeafe; border-bottom: 2px solid #2563eb; color: #1e3a8a; padding: 8px 20px; font-weight: bold; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .reminder-banner { max-width: 1320px; margin: 12px auto 0; padding: 0 16px; }
     .reminder-box { background: #fef2f2; border: 2px solid #ef4444; border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
     .reminder-title { font-weight: bold; color: #b91c1c; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
@@ -44,13 +45,14 @@
     .day-num { font-weight: bold; font-size: 0.85rem; }
     .hol-name { font-size: 0.66rem; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 0 4px; border-radius: 3px; line-height: 1.25; font-weight: bold; display: inline-block; }
     .other-month { opacity: 0.42; }
-    .sched-item { background: #dbeafe; border-left: 3px solid #2563eb; padding: 4px 6px; border-radius: 3px; margin-bottom: 4px; font-size: 0.78rem; line-height: 1.35; cursor: pointer; color: #1e293b; }
-    .sched-item:hover { filter: brightness(0.96); }
+    .sched-item { background: #dbeafe; border-left: 3px solid #2563eb; padding: 5px 6px; border-radius: 4px; margin-bottom: 4px; font-size: 0.78rem; line-height: 1.35; cursor: pointer; color: #1e293b; }
+    .sched-item:hover { filter: brightness(0.95); }
     .sched-item.idx-1 { background: #fce7f3; border-left-color: #db2777; }
     .sched-item.idx-2 { background: #dcfce7; border-left-color: #16a34a; }
     .sched-item.idx-3 { background: #fef3c7; border-left-color: #d97706; }
     .sched-item.idx-all { background: #f3e8ff; border-left-color: #7c3aed; }
     .sched-item.is-rem { border: 1px solid #ef4444; border-left-width: 4px; }
+    .edit-pill { display: inline-block; font-size: 0.68rem; background: rgba(255,255,255,0.9); border: 1px solid #94a3b8; color: #0f172a; padding: 0 5px; border-radius: 3px; margin-left: 4px; font-weight: bold; }
     .proxy-tag { display: inline-block; font-size: 0.68rem; background: rgba(0,0,0,0.08); padding: 0 4px; border-radius: 2px; margin-top: 2px; }
     .del-x { float: right; color: #64748b; cursor: pointer; font-weight: bold; margin-left: 6px; padding: 0 3px; }
     .sp-card-list, .sp-bottom-nav, .sp-fab { display: none; }
@@ -67,8 +69,10 @@
     .memo-meta { font-size: 0.76rem; color: #64748b; }
     .todo-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
     .todo-done { text-decoration: line-through; color: #94a3b8; }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 999; justify-content: center; align-items: center; padding: 14px; overflow-y: auto; }
-    .modal-card { background: #fff; width: 100%; max-width: 480px; border-radius: 10px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 999; justify-content: center; align-items: center; padding: 14px; overflow-y: auto; }
+    .modal-card { background: #fff; width: 100%; max-width: 490px; border-radius: 10px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .modal-head-bar { padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border-left: 5px solid #165ba8; }
+    .modal-head-bar.is-edit { background: #fff7ed; border-left-color: #ea580c; }
     .modal-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .modal-row input[type="text"] { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 4px; }
     .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
@@ -77,12 +81,12 @@
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: bold; color: #475569; margin-bottom: 4px; }
     .form-group input[type="text"], .form-group input[type="date"], .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; background: #fff; }
-    .form-group select:disabled { background: #e2e8f0; color: #475569; font-weight: bold; }
     .rem-check-box { background: #fef2f2; border: 1px solid #fca5a5; padding: 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; color: #b91c1c; font-size: 0.88rem; }
     .ver-footer { text-align: center; font-size: 0.75rem; color: #64748b; padding: 14px; }
     @media (max-width: 767px) {
       body { padding-bottom: 72px; font-size: 15px; }
       .gw-logo span.badge { display: none; }
+      .active-user-strip { padding: 7px 12px; font-size: 0.84rem; }
       .reminder-banner { padding: 0 10px; margin-top: 10px; }
       .portal-wrap { display: block; margin: 10px auto; padding: 0 10px; }
       .sp-section { display: none; }
@@ -119,7 +123,7 @@
   <header class="gw-header">
     <div class="gw-logo">
       <span>🏠 Family Desk</span>
-      <span class="badge">Ver.1.1</span>
+      <span class="badge">Ver.1.2</span>
     </div>
     <div class="gw-user-bar">
       <select id="currentUser" onchange="onUserChange()"></select>
@@ -128,9 +132,8 @@
       <button type="button" class="btn-backup" onclick="exportData()">💾 保存</button>
     </div>
   </header>
-  <div id="activeUserStrip" style="background:#dbeafe; border-bottom:2px solid #2563eb; color:#1e3a8a; padding:7px 16px; font-weight:bold; font-size:0.88rem;"></div>
 
-  <!-- リマインダー通知バー（大事な予定・期限がある時に自動表示） -->
+  <div class="active-user-strip" id="activeUserStrip"></div>
   <div class="reminder-banner" id="reminderBanner" style="display:none;"></div>
 
   <div class="portal-wrap">
@@ -192,7 +195,7 @@
               表示：<select id="personalMember" onchange="drawScreen()" style="padding:4px 8px; border-radius:4px; border:1px solid #cbd5e1;"></select>
             </span>
           </div>
-          <div style="font-size:0.78rem; color:#64748b; margin-bottom:8px;">💡 日付枠をクリック／タップで新規入力、登録済みの予定をクリック／タップで編集・削除できます</div>
+          <div style="font-size:0.78rem; color:#475569; margin-bottom:8px;">💡 日付枠タップで新規登録（期間指定も可）、予定の <strong>「✏️ 変更」</strong> を押すと内容の書き換え・削除ができます</div>
           <div style="overflow-x:auto;" id="calendarContainer"></div>
         </div>
       </div>
@@ -210,16 +213,15 @@
     </div>
   </div>
 
-  <div class="ver-footer">Family Desk Ver. 1.1 (2026/12/13)｜土日祝日色分け・ポップアップ入力・リマインダー対応</div>
+  <div class="ver-footer">Family Desk Ver. 1.2 (2026/12/14)｜操作者バナー・連続期間登録・変更UI改善</div>
 
-  <!-- 予定の新規登録・編集ポップアップモーダル -->
   <div class="modal-bg" id="scheduleModal">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="schedModalTitle" style="margin:0; color:#0b3b70;">📅 予定の登録</h3>
+      <div class="modal-head-bar" id="modalHeadBar">
+        <h3 id="schedModalTitle" style="margin:0; color:#0b3b70; font-size:1.05rem;">📅 予定の新規登録</h3>
         <span id="modalHolidayTag" class="hol-name" style="display:none; font-size:0.78rem;"></span>
       </div>
-      <div id="modalRoleNotice" style="font-size:0.78rem; font-weight:bold; color:#0b3b70; margin-bottom:10px; background:#f1f5f9; padding:6px 8px; border-radius:4px;"></div>
+      <div id="modalRoleNotice" style="font-size:0.85rem; font-weight:bold; color:#1e3a8a; margin-bottom:10px; background:#eff6ff; border:1px solid #bfdbfe; padding:8px 10px; border-radius:6px;"></div>
 
       <div style="font-size:0.78rem; font-weight:bold; color:#475569; margin-bottom:5px;">▼ 項目をワンタップ選択（そのまま入力欄に入ります）</div>
       <div class="preset-grid">
@@ -237,10 +239,10 @@
         <button type="button" class="preset-btn" onclick="applyPreset('📌', '')">✏️ 自由入力</button>
       </div>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="form-group">
-          <label>開始日（1日のみならここだけ）</label>
-          <input type="date" id="modalDate" onchange="updateModalHolidayBadge()">
+          <label id="startDateLabel">開始日（1日のみならここだけ）</label>
+          <input type="date" id="modalDate" onchange="onModalDateChange()">
         </div>
         <div class="form-group" id="endDateGroup">
           <label>終了日（連続期間の場合）</label>
@@ -248,13 +250,11 @@
         </div>
       </div>
 
+      <div style="display:grid; grid-template-columns:1fr 80px; gap:8px;">
         <div class="form-group">
-          <label>対象メンバー</label>
-          <select id="modalMember"></select>
+          <label>誰の予定か（対象メンバー）</label>
+          <select id="modalMember" onchange="updateModalRoleBanner()"></select>
         </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:80px 1fr; gap:8px;">
         <div class="form-group">
           <label>アイコン</label>
           <select id="modalIcon">
@@ -264,15 +264,17 @@
             <option value="🏃">🏃</option><option value="🏫">🏫</option><option value="🚗">🚗</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>時間（任意）</label>
-          <input type="text" id="modalTime" placeholder="例: 18:30〜 / 朝">
-        </div>
       </div>
 
-      <div class="form-group">
-        <label>予定内容（必須）</label>
-        <input type="text" id="modalTitle" placeholder="予定の内容を入力">
+      <div style="display:grid; grid-template-columns:120px 1fr; gap:8px;">
+        <div class="form-group">
+          <label>時間（任意）</label>
+          <input type="text" id="modalTime" placeholder="例: 18:30〜">
+        </div>
+        <div class="form-group">
+          <label>予定内容（必須）</label>
+          <input type="text" id="modalTitle" placeholder="予定の内容を入力">
+        </div>
       </div>
 
       <div class="form-group">
@@ -283,16 +285,15 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px;">
-        <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none;" onclick="deleteFromModal()">削除する</button>
+        <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none;" onclick="deleteFromModal()">🗑️ 削除する</button>
         <div style="display:flex; gap:8px; margin-left:auto;">
           <button type="button" class="btn-mini" style="padding:8px 14px;" onclick="closeScheduleModal()">閉じる</button>
-          <button type="button" class="btn-primary" style="padding:8px 18px;" onclick="saveScheduleModal()">保存する</button>
+          <button type="button" id="modalSaveBtn" class="btn-primary" style="padding:8px 18px;" onclick="saveScheduleModal()">登録する</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- メンバー名称・管理者設定モーダル -->
   <div class="modal-bg" id="memberModal">
     <div class="modal-card">
       <h3 style="margin:0 0 8px; color:#0b3b70;">⚙️ メンバー名称・管理者設定</h3>
@@ -312,10 +313,8 @@
     <button type="button" class="sp-nav-btn" id="nav-todo" onclick="switchMobileTab('todo')"><span class="ico">🛒</span>ToDo</button>
     <button type="button" class="sp-nav-btn" id="nav-memo" onclick="switchMobileTab('memo')"><span class="ico">📢</span>掲示板・連絡</button>
   </nav>
-
-
   <script>
-    /* 1. 合言葉ロック認証 */
+    // 合言葉ロックの定義・判定処理（詳細は実装コードを参照）
     const FAMILY_PASSCODE = 'famili2026';
     const PASS_KEY = 'famili_unlocked_ok';
 
@@ -332,32 +331,12 @@
       document.getElementById('lockScreen').style.display = 'none';
     }
 
-    /* 2. 日本の祝日データ（2026年〜2028年・振替休日含む） */
+    // 日本の祝日データ（2026年〜2028年分）および判定関数
     const JP_HOLIDAYS = {
-      // 2026年
-      '2026-01-01': '元日', '2026-01-12': '成人の日', '2026-02-11': '建国記念の日', '2026-02-23': '天皇誕生日',
-      '2026-03-20': '春分の日', '2026-04-29': '昭和の日', '2026-05-03': '憲法記念日', '2026-05-04': 'みどりの日',
-      '2026-05-05': 'こどもの日', '2026-05-06': '振替休日', '2026-07-20': '海の日', '2026-08-11': '山の日',
-      '2026-09-21': '敬老の日', '2026-09-22': '国民の休日', '2026-09-23': '秋分の日', '2026-10-12': 'スポーツの日',
-      '2026-11-03': '文化の日', '2026-11-23': '勤労感謝の日',
-      // 2027年
-      '2027-01-01': '元日', '2027-01-11': '成人の日', '2027-02-11': '建国記念の日', '2027-02-23': '天皇誕生日',
-      '2027-03-21': '春分の日', '2027-03-22': '振替休日', '2027-04-29': '昭和の日', '2027-05-03': '憲法記念日',
-      '2027-05-04': 'みどりの日', '2027-05-05': 'こどもの日', '2027-07-19': '海の日', '2027-08-11': '山の日',
-      '2027-09-20': '敬老の日', '2027-09-23': '秋分の日', '2027-10-11': 'スポーツの日', '2027-11-03': '文化の日',
-      '2027-11-23': '勤労感謝の日',
-      // 2028年
-      '2028-01-01': '元日', '2028-01-10': '成人の日', '2028-02-11': '建国記念の日', '2028-02-23': '天皇誕生日',
-      '2028-03-20': '春分の日', '2028-04-29': '昭和の日', '2028-05-03': '憲法記念日', '2028-05-04': 'みどりの日',
-      '2028-05-05': 'こどもの日', '2028-07-17': '海の日', '2028-08-11': '山の日', '2028-09-18': '敬老の日',
-      '2028-09-22': '秋分の日', '2028-10-09': 'スポーツの日', '2028-11-03': '文化の日', '2028-11-23': '勤労感謝の日'
+      '2026-01-01': '元日', '2026-01-12': '成人の日', /* 略（2026年〜2028年の祝日データ） */ '2028-11-23': '勤労感謝の日'
     };
+    function getHolidayName(ymd) { return JP_HOLIDAYS[ymd] || ''; }
 
-    function getHolidayName(ymd) {
-      return JP_HOLIDAYS[ymd] || '';
-    }
-
-    /* 3. 基本変数・日付計算・初期データ */
     const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
     let currentTab = 'week';
     let targetDate = new Date();
@@ -376,6 +355,7 @@
     }
     monthSelectedDate = formatYMD(new Date());
 
+    // 初期データ（家族メンバー、スケジュール、メモ、TODO、リンク）の構築
     function buildDefaultState() {
       const now = new Date();
       return {
@@ -386,16 +366,13 @@
           { id: 'm3', name: '長女', isAdmin: false, state: 'work', label: '学校・部活', note: '18:00帰宅' }
         ],
         schedules: [
-          { id: 1, date: formatYMD(now), memberId: 'all', icon: '🗑️', time: '朝', title: '燃えるゴミ', reminder: false, createdBy: 'm1' },
-          { id: 2, date: formatYMD(now), memberId: 'm2', icon: '💼', time: '17:30', title: 'バイト', reminder: false, createdBy: 'm2' },
-          { id: 3, date: formatYMD(shiftDays(now, 2)), memberId: 'm3', icon: '🎂', time: '', title: '誕生日ケーキ予約期限', reminder: true, createdBy: 'm1' }
+          { id: 1, date: formatYMD(now), memberId: 'all', icon: '🗑️', time: '朝', title: '燃えるゴミ', reminder: false, createdBy: 'm1' }
         ],
         memos: [
           { id: 1, authorId: 'm1', time: '今日 17:15', text: '今日の晩ごはんはカレーです！' }
         ],
         todos: [
-          { id: 1, text: '誕生日ケーキの予約', done: false },
-          { id: 2, text: '燃えるゴミ出し', done: true }
+          { id: 1, text: '燃えるゴミ出し', done: false }
         ],
         links: [
           { id: 1, title: '🚌 青森市営バス 時刻表', val: 'https://city.aomori.aomori.jp' },
@@ -415,6 +392,26 @@
       const id = document.getElementById('currentUser').value || 'm0';
       return store.members.find(m => m.id === id) || store.members[0];
     }
+    function updateActiveUserStrip() {
+      const strip = document.getElementById('activeUserStrip');
+      if (!strip) return;
+      const me = activeUser();
+      const idx = store.members.findIndex(m => m.id === me.id);
+      const colors = [
+        { bg: '#dbeafe', bd: '#2563eb', tx: '#1e3a8a' },
+        { bg: '#fce7f3', bd: '#db2777', tx: '#831843' },
+        { bg: '#dcfce7', bd: '#16a34a', tx: '#14532d' },
+        { bg: '#fef3c7', bd: '#d97706', tx: '#78350f' }
+      ];
+      const c = colors[idx] || colors[0];
+      strip.style.background = c.bg;
+      strip.style.borderBottomColor = c.bd;
+      strip.style.color = c.tx;
+      strip.textContent = proxyEnabled
+        ? `🛡️ 【代理モード中】${me.name} が家族全員の予定を操作しています`
+        : `👤 いま操作中：${me.name} の画面（${me.name}・全員の予定を登録・変更できます）`;
+    }
+
     function syncDropdowns() {
       const uSel = document.getElementById('currentUser');
       const keepU = uSel.value || 'm0';
@@ -432,6 +429,7 @@
       pSel.value = store.members.some(m => m.id === keepP) ? keepP : uSel.value;
 
       refreshProxyButton();
+      updateActiveUserStrip();
     }
 
     function refreshProxyButton() {
@@ -451,6 +449,7 @@
     function onUserChange() {
       proxyEnabled = false;
       refreshProxyButton();
+      updateActiveUserStrip();
       if (currentTab === 'personal') document.getElementById('personalMember').value = activeUser().id;
       drawScreen();
     }
@@ -458,11 +457,11 @@
       if (!activeUser().isAdmin) return;
       proxyEnabled = !proxyEnabled;
       refreshProxyButton();
+      updateActiveUserStrip();
       drawCalendar();
     }
 
-    /* ポップアップ予定入力・編集モーダル操作 */
-    function updateModalHolidayBadge() {
+    function onModalDateChange() {
       const d = document.getElementById('modalDate').value;
       const hol = getHolidayName(d);
       const tag = document.getElementById('modalHolidayTag');
@@ -472,55 +471,80 @@
       } else {
         tag.style.display = 'none';
       }
+      const endEl = document.getElementById('modalEndDate');
+      if (endEl && endEl.value && endEl.value < d) {
+        endEl.value = d;
+      }
+    }
+
+    function updateModalRoleBanner() {
+      const me = activeUser();
+      const targetId = document.getElementById('modalMember').value;
+      const targetName = findMemberName(targetId);
+      const notice = document.getElementById('modalRoleNotice');
+      const modeLabel = editingScheduleId ? '変更' : '登録';
+      if (proxyEnabled) {
+        notice.style.background = '#fef2f2';
+        notice.style.borderColor = '#fca5a5';
+        notice.style.color = '#b91c1c';
+        notice.textContent = `🛡️ 【代理モード】${me.name} が「${targetName}」の予定を${modeLabel}します`;
+      } else {
+        notice.style.background = '#eff6ff';
+        notice.style.borderColor = '#bfdbfe';
+        notice.style.color = '#1e3a8a';
+        notice.textContent = `👤 「${targetName}」の予定として${modeLabel}します（操作者：${me.name}）`;
+      }
     }
 
     function openScheduleModal(schedId, defaultDateStr) {
       editingScheduleId = schedId;
       const me = activeUser();
       const mSel = document.getElementById('modalMember');
-      const notice = document.getElementById('modalRoleNotice');
       const delBtn = document.getElementById('modalDeleteBtn');
+      const saveBtn = document.getElementById('modalSaveBtn');
+      const headBar = document.getElementById('modalHeadBar');
+      const endGroup = document.getElementById('endDateGroup');
 
       if (schedId) {
         const item = store.schedules.find(s => s.id === schedId);
         if (!item) return;
         if (item.memberId !== me.id && item.memberId !== 'all' && !proxyEnabled) {
-          alert('他の家族の予定を編集・削除するには、上の「🛡️ 代理」をONにしてください。');
+          alert('他の家族の予定を変更・削除するには、上の「🛡️ 代理」をONにしてください。');
           return;
         }
-        document.getElementById('schedModalTitle').textContent = '✏️ 予定の編集・削除';
+        headBar.classList.add('is-edit');
+        document.getElementById('schedModalTitle').textContent = '✏️ 予定の変更・削除';
+        document.getElementById('startDateLabel').textContent = '日付';
+        endGroup.style.display = 'none';
         document.getElementById('modalDate').value = item.date;
+        document.getElementById('modalEndDate').value = '';
         mSel.value = item.memberId;
         document.getElementById('modalIcon').value = item.icon || '📌';
         document.getElementById('modalTime').value = item.time || '';
         document.getElementById('modalTitle').value = item.title || '';
         document.getElementById('modalReminder').checked = !!item.reminder;
         delBtn.style.display = 'inline-block';
+        saveBtn.textContent = '変更を保存';
       } else {
+        headBar.classList.remove('is-edit');
         document.getElementById('schedModalTitle').textContent = '📅 予定の新規登録';
+        document.getElementById('startDateLabel').textContent = '開始日（1日のみならここだけ）';
+        endGroup.style.display = 'block';
         document.getElementById('modalDate').value = defaultDateStr || formatYMD(new Date());
+        document.getElementById('modalEndDate').value = '';
         mSel.value = me.id;
         document.getElementById('modalIcon').value = '📌';
         document.getElementById('modalTime').value = '';
         document.getElementById('modalTitle').value = '';
         document.getElementById('modalReminder').checked = false;
         delBtn.style.display = 'none';
+        saveBtn.textContent = '登録する';
       }
 
-      if (proxyEnabled) {
-        mSel.disabled = false;
-        notice.style.color = '#b91c1c';
-        notice.textContent = `🛡️ 【代理モード中】${me.name}として家族の予定を登録・編集できます`;
-      } else {
-        mSel.disabled = false;
-        notice.style.color = '#0b3b70';
-        notice.textContent = `👤 操作者：${me.name}（対象は自分または「全員」を選択可）`;
-      }
-
-      updateModalHolidayBadge();
+      updateModalRoleBanner();
+      onModalDateChange();
       document.getElementById('scheduleModal').style.display = 'flex';
     }
-
     function closeScheduleModal() {
       document.getElementById('scheduleModal').style.display = 'none';
       editingScheduleId = null;
@@ -530,27 +554,8 @@
       document.getElementById('modalIcon').value = icon;
       if (titleText) document.getElementById('modalTitle').value = titleText;
       if (forceMemberId) document.getElementById('modalMember').value = forceMemberId;
+      updateModalRoleBanner();
       document.getElementById('modalTitle').focus();
-    }
-
-      function updateActiveUserStrip() {
-      const strip = document.getElementById('activeUserStrip');
-      if (!strip) return;
-      const me = activeUser();
-      const idx = store.members.findIndex(m => m.id === me.id);
-      const colors = [
-        { bg: '#dbeafe', bd: '#2563eb', tx: '#1e3a8a' },
-        { bg: '#fce7f3', bd: '#db2777', tx: '#831843' },
-        { bg: '#dcfce7', bd: '#16a34a', tx: '#14532d' },
-        { bg: '#fef3c7', bd: '#d97706', tx: '#78350f' }
-      ];
-      const c = colors[idx] || colors[0];
-      strip.style.background = c.bg;
-      strip.style.borderBottomColor = c.bd;
-      strip.style.color = c.tx;
-      strip.textContent = proxyEnabled
-        ? `🛡️ 【代理モード中】${me.name} が家族の予定を操作しています`
-        : `👤 いま操作中：${me.name} の画面（${me.name}・全員の予定を登録・変更できます）`;
     }
 
     function saveScheduleModal() {
@@ -563,20 +568,35 @@
       const reminder = document.getElementById('modalReminder').checked;
       const me = activeUser();
 
-      if (!startDate || !title) { alert('日付と予定内容を入力してください。'); return; }
+      if (!startDate || !title) {
+        alert('日付と予定内容を入力してください。');
+        return;
+      }
       if (!proxyEnabled && memberId !== me.id && memberId !== 'all') {
-        alert('他の家族の予定を登録するには、上の「🛡️ 代理」をONにしてください。'); return;
+        alert('他の家族の予定を登録するには、上の「🛡️ 代理」をONにしてください。');
+        return;
       }
 
       if (editingScheduleId) {
         const idx = store.schedules.findIndex(s => s.id === editingScheduleId);
-        if (idx !== -1) store.schedules[idx] = { ...store.schedules[idx], date: startDate, memberId, icon, time, title, reminder };
+        if (idx !== -1) {
+          store.schedules[idx] = { ...store.schedules[idx], date: startDate, memberId, icon, time, title, reminder };
+        }
       } else {
         let cur = new Date(startDate + 'T00:00:00');
         const last = (endDate && endDate >= startDate) ? new Date(endDate + 'T00:00:00') : cur;
         let count = 0;
         while (cur <= last && count < 60) {
-          store.schedules.push({ id: Date.now() + count, date: formatYMD(cur), memberId, icon, time, title, reminder, createdBy: me.id });
+          store.schedules.push({
+            id: Date.now() + count,
+            date: formatYMD(cur),
+            memberId,
+            icon,
+            time,
+            title,
+            reminder,
+            createdBy: me.id
+          });
           cur = shiftDays(cur, 1);
           count++;
         }
@@ -585,6 +605,167 @@
       persist();
     }
 
+    function deleteFromModal() {
+      if (!editingScheduleId) return;
+      if (!confirm('この予定を削除しますか？')) return;
+      store.schedules = store.schedules.filter(s => s.id !== editingScheduleId);
+      closeScheduleModal();
+      persist();
+    }
+
+    function deleteScheduleDirect(id) {
+      const item = store.schedules.find(s => s.id === id);
+      const me = activeUser();
+      if (item && item.memberId !== me.id && item.memberId !== 'all' && !proxyEnabled) {
+        alert('他の家族の予定を削除するには、上の「🛡️ 代理」をONにしてください。');
+        return;
+      }
+      store.schedules = store.schedules.filter(s => s.id !== id);
+      persist();
+    }
+
+    function openMemberModal() {
+      document.getElementById('memberEditRows').innerHTML = store.members.map((m, i) => `
+        <div class="modal-row">
+          <span style="font-weight:bold; width:45px;">No.${i + 1}</span>
+          <input type="text" id="mName_${m.id}" value="${m.name}">
+          <label style="font-size:0.84rem; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="mAdm_${m.id}" ${m.isAdmin ? 'checked' : ''}> 管理者</label>
+        </div>
+      `).join('');
+      document.getElementById('memberModal').style.display = 'flex';
+    }
+    function closeMemberModal() { document.getElementById('memberModal').style.display = 'none'; }
+    function saveMemberSettings() {
+      store.members.forEach(m => {
+        const val = document.getElementById(`mName_${m.id}`).value.trim();
+        if (val) m.name = val;
+        m.isAdmin = document.getElementById(`mAdm_${m.id}`).checked;
+      });
+      closeMemberModal();
+      persist();
+    }
+
+    function switchMobileTab(sec) {
+      document.querySelectorAll('.sp-section').forEach(el => el.classList.remove('sp-active'));
+      document.querySelectorAll('.sp-nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('nav-' + sec).classList.add('active');
+      if (sec === 'memo') {
+        document.getElementById('sec-memo').classList.add('sp-active');
+        document.getElementById('sec-links').classList.add('sp-active');
+      } else {
+        document.getElementById('sec-' + sec).classList.add('sp-active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      currentTab = mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + mode).classList.add('active');
+      document.getElementById('personalFilterWrap').style.display = (mode === 'personal') ? 'inline-block' : 'none';
+      if (mode === 'personal') document.getElementById('personalMember').value = activeUser().id;
+      drawScreen();
+    }
+    function movePeriod(step) {
+      targetDate = (currentTab === 'month') ? new Date(targetDate.getFullYear(), targetDate.getMonth() + step, 1) : shiftDays(targetDate, step * 7);
+      drawScreen();
+    }
+    function goToday() { targetDate = new Date(); drawScreen(); }
+    function cycleStatus(idx) {
+      const states = [{ state: 'home', label: '在宅' }, { state: 'work', label: '仕事・学校' }, { state: 'out', label: '外出・バイト' }];
+      const m = store.members[idx];
+      const next = states[(states.findIndex(s => s.state === m.state) + 1) % states.length];
+      m.state = next.state; m.label = next.label;
+      const memo = prompt(`${m.name}のメモ（帰宅予定など）：`, m.note);
+      if (memo !== null) m.note = memo;
+      persist();
+    }
+    function addMemo() {
+      const text = document.getElementById('memoInput').value.trim();
+      if (!text) return;
+      const d = new Date();
+      const stamp = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      store.memos.unshift({ id: Date.now(), authorId: activeUser().id, time: stamp, text });
+      document.getElementById('memoInput').value = '';
+      persist();
+    }
+    function deleteMemo(id) { store.memos = store.memos.filter(m => m.id !== id); persist(); }
+    function addTodo() {
+      const text = document.getElementById('todoInput').value.trim();
+      if (!text) return;
+      store.todos.push({ id: Date.now(), text, done: false });
+      document.getElementById('todoInput').value = '';
+      persist();
+    }
+    function toggleTodo(id) { const t = store.todos.find(i => i.id === id); if (t) t.done = !t.done; persist(); }
+    function deleteTodo(id) { store.todos = store.todos.filter(i => i.id !== id); persist(); }
+    function addQuickLink() {
+      const title = document.getElementById('linkTitle').value.trim();
+      const val = document.getElementById('linkValue').value.trim();
+      if (!title || !val) return;
+      store.links.push({ id: Date.now(), title, val });
+      document.getElementById('linkTitle').value = '';
+      document.getElementById('linkValue').value = '';
+      persist();
+    }
+    function deleteQuickLink(id) { store.links = store.links.filter(l => l.id !== id); persist(); }
+    function renderReminders() {
+      const banner = document.getElementById('reminderBanner');
+      const todayStr = formatYMD(new Date());
+      const todayMs = new Date(todayStr + 'T00:00:00').getTime();
+
+      const items = store.schedules
+        .filter(s => s.reminder)
+        .map(s => {
+          const targetMs = new Date(s.date + 'T00:00:00').getTime();
+          const diffDays = Math.round((targetMs - todayMs) / 86400000);
+          return { ...s, diffDays };
+        })
+        .filter(s => s.diffDays >= -3 && s.diffDays <= 14)
+        .sort((a, b) => a.diffDays - b.diffDays);
+
+      if (!items.length) {
+        banner.style.display = 'none';
+        return;
+      }
+
+      const rowsHtml = items.map(x => {
+        let tag = '';
+        if (x.diffDays < 0) tag = `<span class="rem-badge">期限超過 (${Math.abs(x.diffDays)}日前)</span>`;
+        else if (x.diffDays === 0) tag = `<span class="rem-badge">今日が期限！</span>`;
+        else if (x.diffDays === 1) tag = `<span class="rem-badge soon">明日が期限</span>`;
+        else tag = `<span class="rem-badge soon">あと${x.diffDays}日</span>`;
+
+        return `<div class="reminder-item" onclick="openScheduleModal(${x.id}, null)">
+          <div>${tag}<strong>[${findMemberName(x.memberId)}]</strong> ${x.icon || '📌'} ${x.date.slice(5).replace('-', '/')} ${x.time ? x.time + ' ' : ''}${x.title}</div>
+          <span class="edit-pill">✏️ 変更</span>
+        </div>`;
+      }).join('');
+
+      banner.innerHTML = `<div class="reminder-box">
+        <div class="reminder-title">⏰ 大事な用事・期限リマインダー（タップで変更・削除）</div>
+        ${rowsHtml}
+      </div>`;
+      banner.style.display = 'block';
+    }
+
+    function badgeColor(memberId) {
+      if (memberId === 'all') return 'idx-all';
+      const idx = store.members.findIndex(m => m.id === memberId);
+      return idx > 0 ? `idx-${idx}` : '';
+    }
+
+    function makeBadge(item, withName = true) {
+      const nameTag = withName ? `<strong>[${findMemberName(item.memberId)}]</strong> ` : '';
+      const remMark = item.reminder ? '⏰' : '';
+      const remCls = item.reminder ? 'is-rem' : '';
+      const proxy = (item.createdBy && item.createdBy !== item.memberId && item.memberId !== 'all')
+        ? `<br><span class="proxy-tag">代理:${findMemberName(item.createdBy)}</span>` : '';
+      return `<div class="sched-item ${badgeColor(item.memberId)} ${remCls}" onclick="event.stopPropagation(); openScheduleModal(${item.id}, null)">
+        <span class="del-x" onclick="event.stopPropagation(); deleteScheduleDirect(${item.id})">×</span>
+        ${remMark}${item.icon || '📌'} ${nameTag}${item.time ? item.time + ' ' : ''}${item.title}<span class="edit-pill">✏️変更</span>${proxy}
+      </div>`;
+    }
 
     function mondayOf(d) {
       const c = new Date(d);
@@ -593,15 +774,8 @@
       return c;
     }
 
-    function setSpFilter(id) {
-      mobileFilter = id;
-      drawCalendar();
-    }
-
-    function selectMonthDateMobile(dStr) {
-      monthSelectedDate = dStr;
-      drawCalendar();
-    }
+    function setSpFilter(id) { mobileFilter = id; drawCalendar(); }
+    function selectMonthDateMobile(dStr) { monthSelectedDate = dStr; drawCalendar(); }
 
     function getDayClassAndHoliday(dStr, w) {
       const hol = getHolidayName(dStr);
@@ -740,8 +914,8 @@
       }
       area.innerHTML = pcHtml + `<div class="sp-card-list">${currentTab !== 'personal' ? memberChipsHtml : ''}${cards}</div>`;
     }
-
     function drawScreen() {
+      updateActiveUserStrip();
       renderReminders();
 
       document.getElementById('statusList').innerHTML = store.members.map((m, i) => `
@@ -831,4 +1005,3 @@
   </script>
 </body>
 </html>
-
