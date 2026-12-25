@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Desk｜家族グループウェア Ver.1.4</title>
+  <title>Family Desk｜家族グループウェア Ver.1.5</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #eef2f6; color: #1e293b; font-size: 14px; }
@@ -34,7 +34,8 @@
     .cal-nav button { background: #fff; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
     .cal-title { font-weight: bold; font-size: 1rem; min-width: 150px; text-align: center; }
     .btn-primary { background: #165ba8; color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; }
-    .btn-danger { background: #dc2626; color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .btn-copy { background: #0d9488; color: #fff; border: none; padding: 7px 11px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.82rem; }
+    .btn-danger { background: #dc2626; color: #fff; border: none; padding: 7px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.82rem; }
     .cal-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: fixed; }
     .cal-table th, .cal-table td { border: 1px solid #cbd5e1; padding: 5px; vertical-align: top; word-wrap: break-word; }
     .cal-table th { background: #f1f5f9; text-align: center; }
@@ -52,6 +53,7 @@
     .sched-item.idx-3 { background: #fef3c7; border-left-color: #d97706; }
     .sched-item.idx-all { background: #f3e8ff; border-left-color: #7c3aed; }
     .sched-item.is-rem { border: 1px solid #ef4444; border-left-width: 4px; }
+    .place-tag { display: inline-block; font-size: 0.7rem; color: #0f172a; background: rgba(255,255,255,0.65); padding: 0 4px; border-radius: 3px; margin-top: 2px; }
     .edit-pill { display: inline-block; font-size: 0.68rem; background: rgba(255,255,255,0.9); border: 1px solid #94a3b8; color: #0f172a; padding: 0 5px; border-radius: 3px; margin-left: 4px; font-weight: bold; }
     .proxy-tag { display: inline-block; font-size: 0.68rem; background: rgba(0,0,0,0.08); padding: 0 4px; border-radius: 2px; margin-top: 2px; }
     .del-x { float: right; color: #64748b; cursor: pointer; font-weight: bold; margin-left: 6px; padding: 0 3px; }
@@ -70,7 +72,7 @@
     .todo-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
     .todo-done { text-decoration: line-through; color: #94a3b8; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 999; justify-content: center; align-items: center; padding: 14px; overflow-y: auto; }
-    .modal-card { background: #fff; width: 100%; max-width: 490px; border-radius: 10px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .modal-card { background: #fff; width: 100%; max-width: 500px; border-radius: 10px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
     .modal-head-bar { padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border-left: 5px solid #165ba8; }
     .modal-head-bar.is-edit { background: #fff7ed; border-left-color: #ea580c; }
     .modal-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -81,6 +83,7 @@
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: bold; color: #475569; margin-bottom: 4px; }
     .form-group input[type="text"], .form-group input[type="date"], .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; background: #fff; }
+    .days-badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 0.76rem; font-weight: bold; padding: 2px 8px; border-radius: 10px; margin-top: 4px; }
     .rem-check-box { background: #fef2f2; border: 1px solid #fca5a5; padding: 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; color: #b91c1c; font-size: 0.88rem; }
     .ver-footer { text-align: center; font-size: 0.75rem; color: #64748b; padding: 14px; }
     @media (max-width: 767px) {
@@ -123,7 +126,7 @@
   <header class="gw-header">
     <div class="gw-logo">
       <span>🏠 Family Desk</span>
-      <span class="badge">Ver.1.4</span>
+      <span class="badge">Ver.1.5</span>
     </div>
     <div class="gw-user-bar">
       <select id="currentUser" onchange="onUserChange()"></select>
@@ -158,8 +161,7 @@
         <div class="portlet-head"><span>🔗 便利リンク・電話・連絡先</span></div>
         <div class="portlet-body">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;">
-            <a href="line://" target="_blank"
- style="background:#06c755; color:#fff; text-align:center; padding:8px; border-radius:6px; font-weight:bold; text-decoration:none;">💬 LINEを開く</a>
+            <a href="line://" target="_blank" style="background:#06c755; color:#fff; text-align:center; padding:8px; border-radius:6px; font-weight:bold; text-decoration:none;">💬 LINEを開く</a>
             <a href="mailto:" style="background:#2563eb; color:#fff; text-align:center; padding:8px; border-radius:6px; font-weight:bold; text-decoration:none;">✉️ メール作成</a>
           </div>
           <div style="background:#f8fafc; padding:8px; border-radius:4px; border:1px solid #e2e8f0; margin-bottom:10px;">
@@ -196,14 +198,14 @@
               表示：<select id="personalMember" onchange="drawScreen()" style="padding:4px 8px; border-radius:4px; border:1px solid #cbd5e1;"></select>
             </span>
           </div>
-          <div style="font-size:0.78rem; color:#475569; margin-bottom:8px;">💡 日付枠タップで新規登録（期間指定・毎週繰り返し可）、予定の <strong>「✏️ 変更」</strong> を押すと内容の書き換え・削除ができます</div>
+          <div style="font-size:0.78rem; color:#475569; margin-bottom:8px;">💡 日付枠タップで新規登録（連続期間・場所も入力可）、予定の <strong>「✏️ 変更」</strong> で編集・コピー・削除ができます</div>
           <div style="overflow-x:auto;" id="calendarContainer"></div>
         </div>
       </div>
 
       <div class="portlet sp-section" id="sec-dinner" style="border:2px solid #f59e0b;">
         <div class="portlet-head" style="background:#fef3c7; color:#92400e;">
-          <span>🍽️ 今日の晩ごはん・食事確認</span>
+          <span>🍽️ 今日の晩ごはん・食事確認（日付が変わると自動リセット）</span>
         </div>
         <div class="portlet-body">
           <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -228,9 +230,8 @@
     </div>
   </div>
 
-  <div class="ver-footer">Family Desk Ver. 1.4 (2026/12/14)｜全機能搭載版（期間＆開始終了時間・毎週繰り返し・晩ごはん確認・既読スタンプ・端末記憶）</div>
-
-   <div class="modal-bg" id="scheduleModal">
+  <div class="ver-footer">Family Desk Ver. 1.5 (2026/12/25)｜連続日程＆場所入力・予定ワンタップ複製・晩ごはん自動リセット・今日へ自動スクロール対応</div>
+  <div class="modal-bg" id="scheduleModal">
     <div class="modal-card">
       <div class="modal-head-bar" id="modalHeadBar">
         <h3 id="schedModalTitle" style="margin:0; color:#0b3b70; font-size:1.05rem;">📅 予定の新規登録</h3>
@@ -256,14 +257,15 @@
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="form-group">
-          <label id="startDateLabel">開始日（1日のみならここだけ）</label>
+          <label id="startDateLabel">開始日</label>
           <input type="date" id="modalDate" onchange="onModalDateChange()">
         </div>
         <div class="form-group" id="endDateGroup">
-          <label>終了日（連続期間の場合）</label>
-          <input type="date" id="modalEndDate">
+          <label>終了日（連続日程の場合）</label>
+          <input type="date" id="modalEndDate" onchange="updateDaysCountBadge()">
         </div>
       </div>
+      <div id="daysCountWrap" style="margin:-6px 0 8px; display:none;"><span class="days-badge" id="daysCountBadge"></span></div>
 
       <div class="form-group" id="repeatGroup">
         <label style="background:#f1f5f9; border:1px solid #cbd5e1; padding:8px 10px; border-radius:6px; display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; color:#0b3b70; font-size:0.85rem;">
@@ -299,9 +301,15 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label>予定内容（必須）</label>
-        <input type="text" id="modalTitle" placeholder="予定の内容を入力">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>予定内容（必須）</label>
+          <input type="text" id="modalTitle" placeholder="例：バイト、練習試合">
+        </div>
+        <div class="form-group">
+          <label>場所・メモ（任意）</label>
+          <input type="text" id="modalPlace" placeholder="例：イオン、合浦球場">
+        </div>
       </div>
 
       <div class="form-group">
@@ -311,8 +319,11 @@
         </label>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px;">
-        <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none;" onclick="deleteFromModal()">🗑️ 削除する</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:14px;">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none;" onclick="deleteFromModal()">🗑️ 削除</button>
+          <button type="button" id="modalCopyBtn" class="btn-copy" style="display:none;" onclick="duplicateFromModal()">📋 別日にコピー</button>
+        </div>
         <div style="display:flex; gap:8px; margin-left:auto;">
           <button type="button" class="btn-mini" style="padding:8px 14px;" onclick="closeScheduleModal()">閉じる</button>
           <button type="button" id="modalSaveBtn" class="btn-primary" style="padding:8px 18px;" onclick="saveScheduleModal()">登録する</button>
@@ -340,7 +351,7 @@
     <button type="button" class="sp-nav-btn" id="nav-todo" onclick="switchMobileTab('todo')"><span class="ico">🛒</span>ToDo</button>
     <button type="button" class="sp-nav-btn" id="nav-memo" onclick="switchMobileTab('memo')"><span class="ico">🍽️</span>晩飯・連絡</button>
   </nav>
-   <script>
+  <script>
     const FAMILY_PASSCODE = 'famili2026';
     const PASS_KEY = 'famili_unlocked_ok';
 
@@ -383,6 +394,7 @@
     let mobileFilter = 'all';
     let monthSelectedDate = '';
     let editingScheduleId = null;
+    let didInitialScroll = false;
 
     function formatYMD(dt) {
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
@@ -404,9 +416,9 @@
           { id: 'm3', name: '長女', isAdmin: false, state: 'work', label: '学校・部活', note: '18:00帰宅' }
         ],
         schedules: [
-          { id: 1, date: formatYMD(now), memberId: 'all', icon: '🗑️', time: '朝', title: '燃えるゴミ', reminder: false, createdBy: 'm1' }
+          { id: 1, date: formatYMD(now), memberId: 'all', icon: '🗑️', time: '朝', title: '燃えるゴミ', place: '', reminder: false, createdBy: 'm1' }
         ],
-        dinner: { menu: '未定', eat: {} },
+        dinner: { date: formatYMD(now), menu: '未定', eat: {} },
         memos: [
           { id: 1, authorId: 'm1', time: '今日 17:15', text: '連絡掲示板テストです！', reads: ['m1'] }
         ],
@@ -477,13 +489,8 @@
       const btn = document.getElementById('adminToggleBtn');
       if (!me.isAdmin) proxyEnabled = false;
       btn.style.display = me.isAdmin ? 'inline-block' : 'none';
-      if (proxyEnabled) {
-        btn.classList.add('is-admin');
-        btn.textContent = '🛡️ 代理: ON';
-      } else {
-        btn.classList.remove('is-admin');
-        btn.textContent = '🛡️ 代理: OFF';
-      }
+      btn.classList.toggle('is-admin', proxyEnabled);
+      btn.textContent = proxyEnabled ? '🛡️ 代理: ON' : '🛡️ 代理: OFF';
     }
 
     function onUserChange() {
@@ -517,6 +524,20 @@
       eSel.innerHTML = opts;
     }
 
+    function updateDaysCountBadge() {
+      const s = document.getElementById('modalDate').value;
+      const e = document.getElementById('modalEndDate').value;
+      const wrap = document.getElementById('daysCountWrap');
+      const badge = document.getElementById('daysCountBadge');
+      if (!s || !e || e <= s || editingScheduleId) {
+        wrap.style.display = 'none';
+        return;
+      }
+      const diff = Math.round((new Date(e + 'T00:00:00') - new Date(s + 'T00:00:00')) / 86400000) + 1;
+      badge.textContent = `📅 ${s.slice(5).replace('-', '/')} 〜 ${e.slice(5).replace('-', '/')} まで（${diff}日間 一括登録）`;
+      wrap.style.display = 'block';
+    }
+
     function onModalDateChange() {
       const d = document.getElementById('modalDate').value;
       const hol = getHolidayName(d);
@@ -524,7 +545,11 @@
       if (hol) { tag.textContent = `🎌 ${hol}`; tag.style.display = 'inline-block'; }
       else { tag.style.display = 'none'; }
       const endEl = document.getElementById('modalEndDate');
-      if (endEl && endEl.value && endEl.value < d) endEl.value = d;
+      if (endEl) {
+        endEl.min = d;
+        if (!endEl.value || endEl.value < d) endEl.value = d;
+      }
+      updateDaysCountBadge();
     }
 
     function updateModalRoleBanner() {
@@ -547,6 +572,7 @@
       const me = activeUser();
       const mSel = document.getElementById('modalMember');
       const delBtn = document.getElementById('modalDeleteBtn');
+      const copyBtn = document.getElementById('modalCopyBtn');
       const saveBtn = document.getElementById('modalSaveBtn');
       const headBar = document.getElementById('modalHeadBar');
       const endGroup = document.getElementById('endDateGroup');
@@ -562,37 +588,42 @@
           return;
         }
         headBar.classList.add('is-edit');
-        document.getElementById('schedModalTitle').textContent = '✏️ 予定の変更・削除';
+        document.getElementById('schedModalTitle').textContent = '✏️ 予定の変更・コピー・削除';
         document.getElementById('startDateLabel').textContent = '日付';
         endGroup.style.display = 'none';
         repGroup.style.display = 'none';
         document.getElementById('modalDate').value = item.date;
-        document.getElementById('modalEndDate').value = '';
+        document.getElementById('modalEndDate').value = item.date;
         mSel.value = item.memberId;
         document.getElementById('modalIcon').value = item.icon || '📌';
         const parts = (item.time || '').split('〜');
         sTimeEl.value = parts[0] || '';
         eTimeEl.value = parts[1] || '';
         document.getElementById('modalTitle').value = item.title || '';
+        document.getElementById('modalPlace').value = item.place || '';
         document.getElementById('modalReminder').checked = !!item.reminder;
         delBtn.style.display = 'inline-block';
+        copyBtn.style.display = 'inline-block';
         saveBtn.textContent = '変更を保存';
       } else {
         headBar.classList.remove('is-edit');
         document.getElementById('schedModalTitle').textContent = '📅 予定の新規登録';
-        document.getElementById('startDateLabel').textContent = '開始日（1日のみならここだけ）';
+        document.getElementById('startDateLabel').textContent = '開始日';
         endGroup.style.display = 'block';
         repGroup.style.display = 'block';
-        document.getElementById('modalDate').value = defaultDateStr || formatYMD(new Date());
-        document.getElementById('modalEndDate').value = '';
+        const baseD = defaultDateStr || formatYMD(new Date());
+        document.getElementById('modalDate').value = baseD;
+        document.getElementById('modalEndDate').value = baseD;
         document.getElementById('modalRepeatWeekly').checked = false;
         mSel.value = me.id;
         document.getElementById('modalIcon').value = '📌';
         sTimeEl.value = '';
         eTimeEl.value = '';
         document.getElementById('modalTitle').value = '';
+        document.getElementById('modalPlace').value = '';
         document.getElementById('modalReminder').checked = false;
         delBtn.style.display = 'none';
+        copyBtn.style.display = 'none';
         saveBtn.textContent = '登録する';
       }
 
@@ -601,10 +632,22 @@
       document.getElementById('scheduleModal').style.display = 'flex';
     }
 
-    function closeScheduleModal() {
-      document.getElementById('scheduleModal').style.display = 'none';
+    function duplicateFromModal() {
       editingScheduleId = null;
+      document.getElementById('modalHeadBar').classList.remove('is-edit');
+      document.getElementById('schedModalTitle').textContent = '📋 予定を別の日へコピー登録';
+      document.getElementById('startDateLabel').textContent = 'コピー先の開始日';
+      document.getElementById('endDateGroup').style.display = 'block';
+      document.getElementById('repeatGroup').style.display = 'block';
+      document.getElementById('modalDeleteBtn').style.display = 'none';
+      document.getElementById('modalCopyBtn').style.display = 'none';
+      document.getElementById('modalSaveBtn').textContent = 'コピーを登録する';
+      updateModalRoleBanner();
+      updateDaysCountBadge();
+      alert('コピー先の「開始日」（必要なら終了日）を選んで「コピーを登録する」を押してください！');
     }
+
+    function closeScheduleModal() { document.getElementById('scheduleModal').style.display = 'none'; editingScheduleId = null; }
 
     function applyPreset(icon, titleText, forceMemberId) {
       document.getElementById('modalIcon').value = icon;
@@ -624,6 +667,7 @@
       const et = document.getElementById('modalEndTime').value;
       const time = (st && et) ? `${st}〜${et}` : (st ? `${st}〜` : (et ? `〜${et}` : ''));
       const title = document.getElementById('modalTitle').value.trim();
+      const place = document.getElementById('modalPlace').value.trim();
       const reminder = document.getElementById('modalReminder').checked;
       const me = activeUser();
 
@@ -634,11 +678,11 @@
 
       if (editingScheduleId) {
         const idx = store.schedules.findIndex(s => s.id === editingScheduleId);
-        if (idx !== -1) store.schedules[idx] = { ...store.schedules[idx], date: startDate, memberId, icon, time, title, reminder };
+        if (idx !== -1) store.schedules[idx] = { ...store.schedules[idx], date: startDate, memberId, icon, time, title, place, reminder };
       } else if (repeatWeekly) {
         let cur = new Date(startDate + 'T00:00:00');
         for (let w = 0; w < 4; w++) {
-          store.schedules.push({ id: Date.now() + w, date: formatYMD(cur), memberId, icon, time, title, reminder, createdBy: me.id });
+          store.schedules.push({ id: Date.now() + w, date: formatYMD(cur), memberId, icon, time, title, place, reminder, createdBy: me.id });
           cur = shiftDays(cur, 7);
         }
       } else {
@@ -646,7 +690,7 @@
         const last = (endDate && endDate >= startDate) ? new Date(endDate + 'T00:00:00') : cur;
         let count = 0;
         while (cur <= last && count < 60) {
-          store.schedules.push({ id: Date.now() + count, date: formatYMD(cur), memberId, icon, time, title, reminder, createdBy: me.id });
+          store.schedules.push({ id: Date.now() + count, date: formatYMD(cur), memberId, icon, time, title, place, reminder, createdBy: me.id });
           cur = shiftDays(cur, 1);
           count++;
         }
@@ -656,8 +700,7 @@
     }
 
     function deleteFromModal() {
-      if (!editingScheduleId) return;
-      if (!confirm('この予定を削除しますか？')) return;
+      if (!editingScheduleId || !confirm('この予定を削除しますか？')) return;
       store.schedules = store.schedules.filter(s => s.id !== editingScheduleId);
       closeScheduleModal();
       persist();
@@ -667,8 +710,7 @@
       const item = store.schedules.find(s => s.id === id);
       const me = activeUser();
       if (item && item.memberId !== me.id && item.memberId !== 'all' && !proxyEnabled) {
-        alert('他の家族の予定を削除するには、上の「🛡️ 代理」をONにしてください。');
-        return;
+        alert('他の家族の予定を削除するには、上の「🛡️ 代理」をONにしてください。'); return;
       }
       store.schedules = store.schedules.filter(s => s.id !== id);
       persist();
@@ -721,7 +763,7 @@
       targetDate = (currentTab === 'month') ? new Date(targetDate.getFullYear(), targetDate.getMonth() + step, 1) : shiftDays(targetDate, step * 7);
       drawScreen();
     }
-    function goToday() { targetDate = new Date(); drawScreen(); }
+    function goToday() { targetDate = new Date(); didInitialScroll = false; drawScreen(); }
     function cycleStatus(idx) {
       const states = [{ state: 'home', label: '在宅' }, { state: 'work', label: '仕事・学校' }, { state: 'out', label: '外出・バイト' }];
       const m = store.members[idx];
@@ -732,17 +774,22 @@
       persist();
     }
 
+    function ensureTodayDinner() {
+      const todayStr = formatYMD(new Date());
+      if (!store.dinner || store.dinner.date !== todayStr) {
+        store.dinner = { date: todayStr, menu: 'まだ決まっていません', eat: {} };
+      }
+    }
     function saveDinnerMenu() {
       const menu = document.getElementById('dinnerMenuInput').value.trim();
       if (!menu) return;
-      store.dinner = store.dinner || { menu: '', eat: {} };
+      ensureTodayDinner();
       store.dinner.menu = menu;
-      store.dinner.date = formatYMD(new Date());
       document.getElementById('dinnerMenuInput').value = '';
       persist();
     }
     function toggleDinnerEat(memberId, status) {
-      store.dinner = store.dinner || { menu: '未定', eat: {} };
+      ensureTodayDinner();
       store.dinner.eat = store.dinner.eat || {};
       store.dinner.eat[memberId] = status;
       persist();
@@ -766,7 +813,6 @@
       persist();
     }
     function deleteMemo(id) { store.memos = store.memos.filter(m => m.id !== id); persist(); }
-
     function addTodo() {
       const text = document.getElementById('todoInput').value.trim();
       if (!text) return;
@@ -789,41 +835,24 @@
 
     function renderReminders() {
       const banner = document.getElementById('reminderBanner');
-      const todayStr = formatYMD(new Date());
-      const todayMs = new Date(todayStr + 'T00:00:00').getTime();
+      const todayMs = new Date(formatYMD(new Date()) + 'T00:00:00').getTime();
+      const items = store.schedules.filter(s => s.reminder).map(s => {
+        const diff = Math.round((new Date(s.date + 'T00:00:00').getTime() - todayMs) / 86400000);
+        return { ...s, diffDays: diff };
+      }).filter(s => s.diffDays >= -3 && s.diffDays <= 14).sort((a, b) => a.diffDays - b.diffDays);
 
-      const items = store.schedules
-        .filter(s => s.reminder)
-        .map(s => {
-          const targetMs = new Date(s.date + 'T00:00:00').getTime();
-          const diffDays = Math.round((targetMs - todayMs) / 86400000);
-          return { ...s, diffDays };
-        })
-        .filter(s => s.diffDays >= -3 && s.diffDays <= 14)
-        .sort((a, b) => a.diffDays - b.diffDays);
-
-      if (!items.length) {
-        banner.style.display = 'none';
-        return;
-      }
-
+      if (!items.length) { banner.style.display = 'none'; return; }
       const rowsHtml = items.map(x => {
-        let tag = '';
-        if (x.diffDays < 0) tag = `<span class="rem-badge">期限超過 (${Math.abs(x.diffDays)}日前)</span>`;
-        else if (x.diffDays === 0) tag = `<span class="rem-badge">今日が期限！</span>`;
-        else if (x.diffDays === 1) tag = `<span class="rem-badge soon">明日が期限</span>`;
-        else tag = `<span class="rem-badge soon">あと${x.diffDays}日</span>`;
-
+        let tag = x.diffDays < 0 ? `<span class="rem-badge">期限超過 (${Math.abs(x.diffDays)}日前)</span>`
+          : (x.diffDays === 0 ? `<span class="rem-badge">今日が期限！</span>`
+          : (x.diffDays === 1 ? `<span class="rem-badge soon">明日が期限</span>` : `<span class="rem-badge soon">あと${x.diffDays}日</span>`));
+        const placeStr = x.place ? ` @${x.place}` : '';
         return `<div class="reminder-item" onclick="openScheduleModal(${x.id}, null)">
-          <div>${tag}<strong>[${findMemberName(x.memberId)}]</strong> ${x.icon || '📌'} ${x.date.slice(5).replace('-', '/')} ${x.time ? x.time + ' ' : ''}${x.title}</div>
+          <div>${tag}<strong>[${findMemberName(x.memberId)}]</strong> ${x.icon || '📌'} ${x.date.slice(5).replace('-', '/')} ${x.time ? x.time + ' ' : ''}${x.title}${placeStr}</div>
           <span class="edit-pill">✏️ 変更</span>
         </div>`;
       }).join('');
-
-      banner.innerHTML = `<div class="reminder-box">
-        <div class="reminder-title">⏰ 大事な用事・期限リマインダー（タップで変更・削除）</div>
-        ${rowsHtml}
-      </div>`;
+      banner.innerHTML = `<div class="reminder-box"><div class="reminder-title">⏰ 大事な用事・期限リマインダー（タップで変更・削除）</div>${rowsHtml}</div>`;
       banner.style.display = 'block';
     }
 
@@ -832,19 +861,18 @@
       const idx = store.members.findIndex(m => m.id === memberId);
       return idx > 0 ? `idx-${idx}` : '';
     }
-
     function makeBadge(item, withName = true) {
       const nameTag = withName ? `<strong>[${findMemberName(item.memberId)}]</strong> ` : '';
       const remMark = item.reminder ? '⏰' : '';
       const remCls = item.reminder ? 'is-rem' : '';
+      const placeHtml = item.place ? `<br><span class="place-tag">📍${item.place}</span>` : '';
       const proxy = (item.createdBy && item.createdBy !== item.memberId && item.memberId !== 'all')
         ? `<br><span class="proxy-tag">代理:${findMemberName(item.createdBy)}</span>` : '';
       return `<div class="sched-item ${badgeColor(item.memberId)} ${remCls}" onclick="event.stopPropagation(); openScheduleModal(${item.id}, null)">
         <span class="del-x" onclick="event.stopPropagation(); deleteScheduleDirect(${item.id})">×</span>
-        ${remMark}${item.icon || '📌'} ${nameTag}${item.time ? item.time + ' ' : ''}${item.title}<span class="edit-pill">✏️変更</span>${proxy}
+        ${remMark}${item.icon || '📌'} ${nameTag}${item.time ? item.time + ' ' : ''}${item.title}<span class="edit-pill">✏️変更</span>${placeHtml}${proxy}
       </div>`;
     }
-
     function mondayOf(d) {
       const c = new Date(d);
       const day = c.getDay();
@@ -863,6 +891,7 @@
       else if (w === 6) cls = 'sat';
       return { cls, hol };
     }
+
     function drawCalendar() {
       const today = formatYMD(new Date());
       const area = document.getElementById('calendarContainer');
@@ -977,12 +1006,13 @@
         const d = shiftDays(mon, i), dStr = formatYMD(d), w = d.getDay();
         const { cls, hol } = getDayClassAndHoliday(dStr, w);
         const todayCls = dStr === today ? 'today' : cls;
+        const todayIdAttr = dStr === today ? 'id="spTodayCard"' : '';
         const holSpan = hol ? `<span class="hol-name" style="margin-left:6px;">${hol}</span>` : '';
         let list = store.schedules.filter(s => s.date === dStr);
         if (currentTab === 'personal') list = list.filter(s => s.memberId === pId || s.memberId === 'all');
         else if (mobileFilter !== 'all') list = list.filter(s => s.memberId === mobileFilter || s.memberId === 'all');
 
-        cards += `<div class="sp-day-card">
+        cards += `<div class="sp-day-card" ${todayIdAttr}>
           <div class="sp-day-head ${todayCls}" onclick="openScheduleModal(null, '${dStr}')">
             <span>${d.getMonth() + 1}/${d.getDate()}（${DAYS_JP[w]}）${holSpan}</span>
             <span style="font-size:0.78rem;color:#165ba8;">＋追加</span>
@@ -991,6 +1021,14 @@
         </div>`;
       }
       area.innerHTML = pcHtml + `<div class="sp-card-list">${currentTab !== 'personal' ? memberChipsHtml : ''}${cards}</div>`;
+
+      if (isSp && !didInitialScroll) {
+        const todayEl = document.getElementById('spTodayCard');
+        if (todayEl) {
+          didInitialScroll = true;
+          setTimeout(() => todayEl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+        }
+      }
     }
     function drawScreen() {
       updateActiveUserStrip();
@@ -1007,9 +1045,9 @@
 
       drawCalendar();
 
-      store.dinner = store.dinner || { menu: 'まだ決まっていません', eat: {} };
+      ensureTodayDinner();
       const dDisp = document.getElementById('dinnerDisplay');
-      if (dDisp) dDisp.textContent = `🍛 献立：${store.dinner.menu || 'まだ決まっていません'}`;
+      if (dDisp) dDisp.textContent = `🍛 本日（${store.dinner.date.slice(5).replace('-', '/')}）の献立：${store.dinner.menu || 'まだ決まっていません'}`;
       const dList = document.getElementById('dinnerStatusList');
       if (dList) {
         dList.innerHTML = store.members.map(m => {
@@ -1090,7 +1128,7 @@
           if (tag !== 'INPUT' && tag !== 'SELECT' && !modalOpen) {
             store = data;
             store.schedules = store.schedules || [];
-            store.dinner = store.dinner || { menu: '未定', eat: {} };
+            ensureTodayDinner();
             store.memos = store.memos || [];
             store.todos = store.todos || [];
             store.links = store.links || [];
